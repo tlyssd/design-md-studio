@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%278%27%20fill%3D%27%236A3CD1%27%2F%3E%3Cpath%20d%3D%27M11%209v14M21%209v14M11%2016h10%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E">
+<title>AURORA · 规范生成器</title>
+<style>
+  :root{
+    --ui-ink:#1a1822; --ui-ink2:#4e4a5c; --ui-ink3:#8b8799;
+    --ui-line:#e8e5ee; --ui-line2:#d8d4e2;
+    --ui-bg:#faf9fd; --ui-card:#ffffff;
+    --ui-acc:#6d3fd4; --ui-acc50:#f3eefe; --ui-acc100:#e5dbfd;
+    --ui-ok:#1a7a4c; --ui-ok50:#e8f7ef;
+    --ui-warn:#9a6512; --ui-warn50:#fdf4e3;
+    --ui-bad:#c0302d; --ui-bad50:#fdeceb;
+    --ui-mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --ui-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--ui-sans);background:var(--ui-bg);color:var(--ui-ink);
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    height:100vh;display:flex;flex-direction:column;overflow:hidden;
+  }
+  button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit;font-size:inherit}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;background:#fff;border-bottom:1px solid var(--ui-line);z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:9px}
+  .mark{
+    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#a06bf5,#d4569b);color:#fff;font-size:12px;font-weight:600;
+  }
+  .brand b{font-size:13.5px;font-weight:650;letter-spacing:.01em}
+  .brand .sep{color:var(--ui-line2);margin:0 2px;font-size:13px}
+  .brand .sub{font-size:13px;color:var(--ui-ink2)}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .chip{
+    font-size:11px;padding:3px 9px;border-radius:20px;background:var(--ui-acc50);
+    color:var(--ui-acc);font-weight:600;transition:.2s;
+  }
+  .chip.saved{background:var(--ui-ok50);color:var(--ui-ok)}
+  .btn{
+    height:32px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:500;
+    transition:.15s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn.ghost{border:1px solid var(--ui-line2);color:var(--ui-ink2);background:#fff}
+  .btn.ghost:hover{border-color:var(--ui-ink3);color:var(--ui-ink)}
+  .btn.primary{background:var(--ui-acc);color:#fff}
+  .btn.primary:hover{background:#5c33b8}
+
+  /* ---------- 主体 ---------- */
+  .body{flex:1;display:flex;min-height:0}
+
+  /* 左侧控制 */
+  .controls{
+    width:336px;flex:0 0 336px;background:#fff;border-right:1px solid var(--ui-line);
+    overflow-y:auto;padding:20px;
+  }
+  .controls::-webkit-scrollbar{width:8px}
+  .controls::-webkit-scrollbar-thumb{background:var(--ui-line2);border-radius:4px;border:2px solid #fff}
+  .grp{margin-bottom:26px}
+  .grp-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .grp-n{
+    width:19px;height:19px;border-radius:6px;background:var(--ui-acc50);color:var(--ui-acc);
+    font-size:10.5px;font-weight:700;display:grid;place-items:center;flex:0 0 19px;
+    font-family:var(--ui-mono);
+  }
+  .grp-t{font-size:12.5px;font-weight:650;letter-spacing:.01em}
+  .grp-d{font-size:11.5px;color:var(--ui-ink3);margin:-4px 0 12px 27px;line-height:1.5}
+
+  /* 取色 */
+  .color-row{display:flex;gap:8px;align-items:center}
+  .swatch-in{
+    width:44px;height:44px;flex:0 0 44px;border-radius:10px;border:1px solid var(--ui-line2);
+    padding:0;overflow:hidden;cursor:pointer;position:relative;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+  }
+  .swatch-in input{position:absolute;inset:-10px;width:200%;height:200%;opacity:0;cursor:pointer;border:none;padding:0}
+  .hex-wrap{flex:1;position:relative}
+  .hex-wrap input{
+    width:100%;height:44px;border-radius:10px;border:1px solid var(--ui-line2);
+    padding:0 12px;font-family:var(--ui-mono);font-size:14px;letter-spacing:.04em;
+    color:var(--ui-ink);background:#fff;text-transform:uppercase;
+  }
+  .hex-wrap input:focus{outline:none;border-color:var(--ui-acc);box-shadow:0 0 0 3px var(--ui-acc50)}
+  .presets{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .pd{
+    width:24px;height:24px;border-radius:7px;border:1px solid rgba(0,0,0,.09);
+    transition:.15s;position:relative;
+  }
+  .pd:hover{transform:translateY(-2px)}
+  .pd.on::after{
+    content:"";position:absolute;inset:-4px;border-radius:10px;
+    border:1.5px solid var(--ui-acc);
+  }
+  .pick-img{
+    display:flex;align-items:center;gap:6px;margin-top:11px;font-size:12px;
+    color:var(--ui-ink2);padding:7px 0;
+  }
+  .pick-img:hover{color:var(--ui-acc)}
+  .pick-img svg{width:13px;height:13px}
+
+  /* 预设卡片 */
+  .opt-list{display:flex;flex-direction:column;gap:7px}
+  .opt{
+    display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;
+    border:1px solid var(--ui-line);background:#fff;transition:.15s;text-align:left;width:100%;
+  }
+  .opt:hover{border-color:var(--ui-line2);background:#fdfcff}
+  .opt.on{border-color:var(--ui-acc);background:var(--ui-acc50);box-shadow:0 0 0 1px var(--ui-acc) inset}
+  .opt-viz{display:flex;gap:3px;flex:0 0 auto}
+  .opt-viz i{width:9px;height:22px;border-radius:3px;display:block;background:var(--ui-line2)}
+  .opt.on .opt-viz i{background:var(--ui-acc)}
+  .opt-viz i:nth-child(2){opacity:.66}
+  .opt-viz i:nth-child(3){opacity:.38}
+  .opt-txt{flex:1;min-width:0}
+  .opt-t{font-size:12.5px;font-weight:600;margin-bottom:1px}
+  .opt-d{font-size:11px;color:var(--ui-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opt-check{
+    width:15px;height:15px;border-radius:50%;border:1.5px solid var(--ui-line2);flex:0 0 15px;
+    display:grid;place-items:center;
+  }
+  .opt.on .opt-check{border-color:var(--ui-acc);background:var(--ui-acc)}
+  .opt.on .opt-check::after{content:"";width:5px;height:5px;border-radius:50%;background:#fff}
+
+  .seg{display:flex;gap:5px;background:#f5f3fa;padding:3px;border-radius:9px}
+  .seg button{
+    flex:1;height:29px;border-radius:7px;font-size:12px;color:var(--ui-ink2);
+    transition:.15s;font-weight:500;
+  }
+  .seg button.on{background:#fff;color:var(--ui-ink);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+
+  .field{margin-top:12px}
+  .field label{display:block;font-size:11.5px;color:var(--ui-ink3);margin-bottom:5px}
+  .field input{
+    width:100%;height:34px;border-radius:8px;border:1px solid var(--ui-line2);
+    padding:0 10px;background:#fff;color:var(--ui-ink);font-size:13px;
+  }
+  .field input:focus{outline:none;border-color:var(--ui-acc);box-shadow:0 0 0 3px var(--ui-acc50)}
+
+  /* ---------- 右侧预览 ---------- */
+  .preview{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ui-bg)}
+  .tabs{
+    height:47px;flex:0 0 47px;display:flex;align-items:flex-end;gap:2px;
+    padding:0 20px;background:#fff;border-bottom:1px solid var(--ui-line);
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    height:47px;padding:0 13px;font-size:13px;color:var(--ui-ink3);position:relative;
+    white-space:nowrap;transition:.15s;font-weight:500;
+  }
+  .tab:hover{color:var(--ui-ink2)}
+  .tab.on{color:var(--ui-acc);font-weight:600}
+  .tab.on::after{content:"";position:absolute;left:9px;right:9px;bottom:-1px;height:2px;background:var(--ui-acc);border-radius:2px 2px 0 0}
+  .tab .cnt{font-size:10.5px;opacity:.6;margin-left:3px;font-family:var(--ui-mono)}
+
+  .panels{flex:1;overflow-y:auto;padding:22px}
+  .panels::-webkit-scrollbar{width:10px}
+  .panels::-webkit-scrollbar-thumb{background:var(--ui-line2);border-radius:5px;border:3px solid var(--ui-bg)}
+  .panel{display:none;max-width:980px}
+  .panel.on{display:block}
+
+  .sec{margin-bottom:26px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:11px;gap:12px}
+  .sec-t{font-size:13px;font-weight:650}
+  .sec-t span{font-weight:400;color:var(--ui-ink3);font-size:11.5px;margin-left:7px}
+  .sec-note{font-size:11.5px;color:var(--ui-ink3)}
+
+  /* 色阶 */
+  .ramp{display:grid;grid-template-columns:repeat(11,1fr);border-radius:11px;overflow:hidden;border:1px solid var(--ui-line)}
+  .ramp-i{height:74px;display:flex;flex-direction:column;justify-content:flex-end;padding:7px 6px;transition:.15s;cursor:default}
+  .ramp-i:hover{flex:1.35}
+  .ramp-n{font-size:10px;font-weight:700;font-family:var(--ui-mono);opacity:.85}
+  .ramp-h{font-size:8.5px;font-family:var(--ui-mono);opacity:.6;letter-spacing:-.02em}
+
+  /* 语义色 */
+  .sem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+  .sem{
+    border-radius:9px;border:1px solid var(--ui-line);overflow:hidden;background:#fff;
+  }
+  .sem-c{height:38px;display:flex;align-items:center;padding:0 10px;font-size:10.5px;font-family:var(--ui-mono)}
+  .sem-m{padding:6px 10px;border-top:1px solid var(--ui-line)}
+  .sem-k{font-size:10.5px;font-weight:600;color:var(--ui-ink2);font-family:var(--ui-mono)}
+  .sem-v{font-size:9.5px;color:var(--ui-ink3);font-family:var(--ui-mono)}
+
+  /* 对比度表 */
+  .tbl{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--ui-line)}
+  .tbl th{
+    text-align:left;padding:8px 11px;font-size:10px;font-weight:600;color:var(--ui-ink3);
+    letter-spacing:.06em;text-transform:uppercase;background:#faf9fd;border-bottom:1px solid var(--ui-line);
+  }
+  .tbl td{padding:8px 11px;border-bottom:1px solid var(--ui-line);color:var(--ui-ink2);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl code{font-family:var(--ui-mono);font-size:11px;color:var(--ui-ink)}
+  .badge{
+    display:inline-block;padding:1px 7px;border-radius:5px;font-size:10.5px;font-weight:700;
+    font-family:var(--ui-mono);
+  }
+  .badge.ok{background:var(--ui-ok50);color:var(--ui-ok)}
+  .badge.warn{background:var(--ui-warn50);color:var(--ui-warn)}
+  .badge.bad{background:var(--ui-bad50);color:var(--ui-bad)}
+  .dot{width:16px;height:16px;border-radius:4px;display:inline-block;vertical-align:-3px;
+    border:1px solid rgba(0,0,0,.1);margin-right:6px}
+
+  /* 字体 */
+  .type-row{display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid var(--ui-line)}
+  .type-row:last-child{border-bottom:none}
+  .type-meta{flex:0 0 152px;font-family:var(--ui-mono);font-size:10.5px;color:var(--ui-ink3);line-height:1.7}
+  .type-meta b{color:var(--ui-ink);font-weight:600;font-size:10.5px}
+  .type-sample{flex:1;min-width:0;color:var(--ui-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* 间距 */
+  .sp-row{display:flex;align-items:center;gap:12px;margin-bottom:5px;font-size:11px}
+  .sp-n{width:52px;flex:0 0 52px;font-family:var(--ui-mono);color:var(--ui-ink3)}
+  .sp-bar{height:13px;border-radius:3px;background:var(--ui-acc);opacity:.85}
+  .sp-v{font-family:var(--ui-mono);color:var(--ui-ink2);font-size:10.5px}
+
+  /* 圆角/阴影 */
+  .rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .rg{border:1px solid var(--ui-line);border-radius:9px;padding:14px 10px;text-align:center;background:#fff}
+  .rg-b{height:40px;background:var(--ui-acc50);border:1.5px solid var(--ui-acc);margin-bottom:8px}
+  .rg-n{font-size:10.5px;font-family:var(--ui-mono);color:var(--ui-ink2)}
+  .rg-v{font-size:9.5px;font-family:var(--ui-mono);color:var(--ui-ink3)}
+  .sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:6px 0}
+  .sh{background:#fff;border-radius:10px;height:64px;display:flex;align-items:flex-end;padding:8px 10px;
+    font-size:10px;font-family:var(--ui-mono);color:var(--ui-ink3);border:1px solid var(--ui-line)}
+
+  /* 组件预览 */
+  .comp-box{background:#fff;border:1px solid var(--ui-line);border-radius:12px;padding:22px;margin-bottom:14px}
+  .comp-h{font-size:11px;color:var(--ui-ink3);font-family:var(--ui-mono);margin-bottom:14px;letter-spacing:.04em}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+  /* 导出 */
+  .ex-head{display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap}
+  .ex-tab{
+    padding:5px 12px;border-radius:7px;font-size:11.5px;color:var(--ui-ink2);
+    border:1px solid var(--ui-line2);background:#fff;font-weight:500;transition:.15s;
+  }
+  .ex-tab:hover{border-color:var(--ui-ink3)}
+  .ex-tab.on{background:var(--ui-ink);color:#fff;border-color:var(--ui-ink)}
+  .ex-body{position:relative}
+  pre{
+    background:#191722;color:#e4e0ef;border-radius:11px;padding:16px 18px;
+    font-family:var(--ui-mono);font-size:11.5px;line-height:1.75;overflow:auto;
+    max-height:440px;
+  }
+  pre::-webkit-scrollbar{width:9px;height:9px}
+  pre::-webkit-scrollbar-thumb{background:#3d3950;border-radius:4px}
+  .ex-actions{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+  .ex-btn{
+    height:26px;padding:0 10px;border-radius:6px;font-size:11px;font-weight:500;
+    background:rgba(255,255,255,.11);color:#d5d0e4;backdrop-filter:blur(6px);transition:.15s;
+  }
+  .ex-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+
+  /* 校验 */
+  .chk-card{background:#fff;border:1px solid var(--ui-line);border-radius:12px;overflow:hidden}
+  .chk-head{
+    padding:13px 16px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--ui-line);
+  }
+  .chk-title{font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:8px}
+  .chk-score{font-size:11.5px;font-family:var(--ui-mono);color:var(--ui-ink3)}
+  .chk-score b{color:var(--ui-ink);font-size:14px}
+  .chk-i{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--ui-line);font-size:12px}
+  .chk-i:last-child{border-bottom:none}
+  .chk-ico{
+    width:16px;height:16px;border-radius:50%;flex:0 0 16px;display:grid;place-items:center;
+    font-size:10px;font-weight:700;margin-top:1px;color:#fff;
+  }
+  .chk-ico.ok{background:var(--ui-ok)}
+  .chk-ico.warn{background:var(--ui-warn)}
+  .chk-ico.bad{background:var(--ui-bad)}
+  .chk-body{flex:1;min-width:0}
+  .chk-t{font-weight:600;color:var(--ui-ink);margin-bottom:1px;font-size:12px}
+  .chk-d{color:var(--ui-ink3);font-size:11.5px;line-height:1.55}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--ui-ink3);font-size:13px}
+
+  @media(max-width:900px){
+    body{height:auto;overflow:auto}
+    .body{flex-direction:column}
+    .controls{width:100%;flex:none;border-right:none;border-bottom:1px solid var(--ui-line)}
+    .panels{overflow:visible}
+    .ramp{grid-template-columns:repeat(6,1fr)}
+    .ramp-i:hover{flex:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">A</span>
+    <b>AURORA</b>
+    <span class="sep">/</span>
+    <span class="sub">规范生成器</span>
+  </div>
+  <div class="top-actions">
+    <span class="chip" id="stateChip">已有改动</span>
+    <button class="btn ghost" id="resetBtn">重置</button>
+    <button class="btn primary" id="jumpExport">导出产物</button>
+  </div>
+</header>
+
+<div class="body">
+  <aside class="controls">
+    <div class="grp">
+      <div class="grp-h"><span class="grp-n">01</span><span class="grp-t">品牌色</span></div>
+      <p class="grp-d">一个色就够，其余色阶自动派生</p>
+      <div class="color-row">
+        <div class="swatch-in"><input type="color" id="colorInput" value="#6d3fd4"></div>
+        <div class="hex-wrap"><input type="text" id="hexInput" value="#6D3FD4" maxlength="7" spellcheck="false"></div>
+      </div>
+      <div class="presets" id="presets"></div>
+      <button class="pick-img" id="pickImg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        从图片提取品牌色
+      </button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span class="grp-n">02</span><span class="grp-t">风格预设</span></div>
+      <p class="grp-d">决定色阶跨度、圆角与投影力度</p>
+      <div class="opt-list" id="presetList"></div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span class="grp-n">03</span><span class="grp-t">字体与基准</span></div>
+      <p class="grp-d">字阶比值与基准字号</p>
+      <div class="seg" id="fontSeg">
+        <button data-font="sans" class="on">无衬线</button>
+        <button data-font="serif">衬线</button>
+        <button data-font="mono">等宽</button>
+      </div>
+      <div class="field">
+        <label>基准字号</label>
+        <div class="seg" id="sizeSeg">
+          <button data-size="14">14px</button>
+          <button data-size="16" class="on">16px</button>
+          <button data-size="17">17px</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span class="grp-n">04</span><span class="grp-t">项目信息</span></div>
+      <p class="grp-d">用于产物命名与代码前缀</p>
+      <div class="field">
+        <label>项目名称</label>
+        <input type="text" id="projName" value="AURORA" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Token 前缀</label>
+        <input type="text" id="tokenPrefix" value="au" spellcheck="false" maxlength="8">
+      </div>
+    </div>
+  </aside>
+
+  <main class="preview">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-p="color">色彩<span class="cnt" id="cntColor"></span></button>
+      <button class="tab" data-p="type">字体<span class="cnt" id="cntType"></span></button>
+      <button class="tab" data-p="space">间距与圆角</button>
+      <button class="tab" data-p="comp">组件预览</button>
+      <button class="tab" data-p="check">校验</button>
+      <button class="tab" data-p="export">导出</button>
+    </div>
+
+    <div class="panels">
+
+      <div class="panel on" id="p-color">
+        <div class="sec">
+          <div class="sec-h">
+            <div class="sec-t">品牌色阶 <span>50 → 950，共 11 级</span></div>
+            <div class="sec-note" id="rampNote"></div>
+          </div>
+          <div class="ramp" id="rampBrand"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">中性色阶 <span>继承品牌色相，极低饱和</span></div></div>
+          <div class="ramp" id="rampNeutral"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">语义色 <span>开发只该用这一层</span></div></div>
+          <div class="sem-grid" id="semGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-type">
+        <div class="sec">
+          <div class="sec-h">
+            <div class="sec-t">字阶表 <span id="typeNote"></span></div>
+          </div>
+          <div id="typeList"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-space">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">间距 <span>4px 基准</span></div></div>
+          <div id="spList"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">圆角</div></div>
+          <div class="rg-grid" id="rgGrid"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">投影</div></div>
+          <div class="sh-grid" id="shGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-comp">
+        <div class="comp-box">
+          <div class="comp-h">按钮 / BUTTON</div>
+          <div class="row" id="demoButtons"></div>
+        </div>
+        <div class="comp-box">
+          <div class="comp-h">表单 / INPUT</div>
+          <div style="max-width:380px" id="demoInputs"></div>
+        </div>
+        <div class="comp-box">
+          <div class="comp-h">卡片 / CARD</div>
+          <div style="max-width:340px" id="demoCard"></div>
+        </div>
+        <div class="comp-box">
+          <div class="comp-h">标签 / BADGE</div>
+          <div class="row" id="demoBadges"></div>
+        </div>
+        <div class="comp-box">
+          <div class="comp-h">提示 / ALERT</div>
+          <div style="display:flex;flex-direction:column;gap:9px" id="demoAlerts"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-check">
+        <div class="sec">
+          <div class="sec-h">
+            <div class="sec-t">发布前校验 <span>不过关不建议发布</span></div>
+          </div>
+          <div class="chk-card">
+            <div class="chk-head">
+              <div class="chk-title">检查项</div>
+              <div class="chk-score"><b id="chkPass">0</b> / <span id="chkTotal">0</span> 通过</div>
+            </div>
+            <div id="chkList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-export">
+        <div class="sec">
+          <div class="sec-h">
+            <div class="sec-t">产物 <span>一次发布，五个出口</span></div>
+          </div>
+          <div class="ex-head" id="exHead"></div>
+          <div class="ex-body">
+            <div class="ex-actions">
+              <button class="ex-btn" id="copyBtn">复制</button>
+              <button class="ex-btn" id="dlBtn">下载</button>
+            </div>
+            <pre id="exCode"></pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<style id="liveTokens"></style>
+<script>
+/* ============================================================
+   1. 颜色空间：sRGB ⇄ OKLab/OKLCH
+   OKLCH 的 L 是人眼感知亮度，等距调 L 才能得到视觉均匀的色阶。
+   用 HSL 加减亮度会发灰发脏，这是关键区别。
+   ============================================================ */
+const s2l = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+const l2s = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+
+function hexToRgb(hex) {
+  let h = hex.replace('#', '').trim();
+  if (h.length === 3) h = h.split('').map(x => x + x).join('');
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function rgbToHex(rgb) {
+  return '#' + rgb.map(v => {
+    const n = Math.max(0, Math.min(255, Math.round(v)));
+    return n.toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+function rgbToOklch(r, g, b) {
+  const lr = s2l(r / 255), lg = s2l(g / 255), lb = s2l(b / 255);
+  const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+  const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+  const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+  const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+  const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+  const A = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+  const B = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+  let H = Math.atan2(B, A) * 180 / Math.PI;
+  if (H < 0) H += 360;
+  return { L, C: Math.sqrt(A * A + B * B), H };
+}
+function oklchToRgb(L, C, H) {
+  const hr = H * Math.PI / 180;
+  const A = C * Math.cos(hr), B = C * Math.sin(hr);
+  const l_ = L + 0.3963377774 * A + 0.2158037573 * B;
+  const m_ = L - 0.1055613458 * A - 0.0638541728 * B;
+  const s_ = L - 0.0894841775 * A - 1.2914855480 * B;
+  const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3;
+  return [
+    l2s(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s) * 255,
+    l2s(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s) * 255,
+    l2s(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s) * 255
+  ];
+}
+/* 超出 sRGB 色域时二分降饱和，保住色相与亮度 */
+function oklchToHex(L, C, H) {
+  L = Math.max(0, Math.min(1, L));
+  const inG = rgb => rgb.every(v => v >= -0.6 && v <= 255.6);
+  let rgb = oklchToRgb(L, C, H);
+  if (inG(rgb)) return rgbToHex(rgb);
+  let lo = 0, hi = C, best = oklchToRgb(L, 0, H);
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2, t = oklchToRgb(L, mid, H);
+    if (inG(t)) { lo = mid; best = t; } else hi = mid;
+  }
+  return rgbToHex(best);
+}
+function relLum(hex) {
+  const [r, g, b] = hexToRgb(hex).map(v => s2l(v / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const x = relLum(a), y = relLum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+/* 自动挑选可读的叠加文字色 */
+function pickOn(bg) {
+  return contrast(bg, '#FFFFFF') >= contrast(bg, '#1A1822') ? '#FFFFFF' : '#1A1822';
+}
+
+/* ============================================================
+   2. 参数
+   ============================================================ */
+const STOPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
+/* 感知均匀的亮度阶梯 —— 这是色阶不发脏、不跳级的根本。
+   浅色端步长小（人眼在浅色区更敏感），深色端步长大。
+   不要用「从品牌色向白色线性插值」：品牌色偏暗时浅色层会被拉爆。 */
+const L_STOPS = [0.975, 0.948, 0.898, 0.836, 0.762, 0.672, 0.588, 0.505, 0.428, 0.360, 0.295];
+const C_RATIO = [0.09, 0.20, 0.36, 0.55, 0.80, 1.00, 0.96, 0.88, 0.76, 0.64, 0.55];
+const ANCHOR = 5; // 品牌色锚定在 500 级
+
+const STYLES = {
+  calm: {
+    label: '克制', desc: '低饱和，跨度窄，几乎无投影',
+    lT: 0.972, lB: 0.325, cm: 0.68, ratio: 1.2, radius: [0, 4, 6, 8, 10], shMul: 0.34
+  },
+  pro: {
+    label: '专业', desc: '中饱和，蓝灰倾向，双层柔和投影',
+    lT: 0.982, lB: 0.285, cm: 1.0, ratio: 1.25, radius: [0, 6, 10, 14, 18], shMul: 1.0
+  },
+  vivid: {
+    label: '活力', desc: '高饱和，跨度宽，明显投影',
+    lT: 0.990, lB: 0.245, cm: 1.34, ratio: 1.333, radius: [0, 8, 14, 22, 30], shMul: 1.7
+  }
+};
+
+const FONTS = {
+  sans: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif",
+  serif: "Georgia, 'Songti SC', 'Noto Serif SC', 'SimSun', serif",
+  mono: "'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace"
+};
+
+const SEM = {
+  success: { h: 152, label: '成功' },
+  warning: { h: 78, label: '警告' },
+  danger: { h: 27, label: '危险' },
+  info: { h: 248, label: '信息' }
+};
+
+const PRESETS_HEX = ['#6D3FD4', '#2563EB', '#0D9488', '#E11D48', '#EA580C', '#16A34A', '#0F172A', '#D946EF'];
+
+/* ============================================================
+   3. 状态
+   ============================================================ */
+const state = {
+  brand: '#6D3FD4',
+  style: 'pro',
+  font: 'sans',
+  base: 16,
+  name: 'AURORA',
+  prefix: 'au',
+  tokens: null,
+  exportKey: 'tokens'
+};
+
+/* ============================================================
+   4. 派生
+   ============================================================ */
+function derive() {
+  const st = STYLES[state.style];
+  const base = rgbToOklch(...hexToRgb(state.brand));
+  const brand = {};
+
+  /* 亮度：以品牌色 L 为锚，把标准阶梯整体平移缩放，保住视觉均匀度；
+     色度：按标准比例缩放，并被品牌色自身的彩度封顶，避免过度饱和。
+     色相：始终锁死品牌色 —— 这是色阶不发灰的关键。 */
+  const anchorL = L_STOPS[ANCHOR];
+  const dk = Math.max(0.28, Math.min(0.60, base.L));
+  const lift = (dk - anchorL) * 0.55;
+
+  STOPS.forEach((stop, i) => {
+    let L;
+    if (i <= ANCHOR) {
+      L = L_STOPS[i] + lift * (1 - i / ANCHOR) * 0.75;
+    } else {
+      L = L_STOPS[i] + lift * ((i - ANCHOR) / (STOPS.length - 1 - ANCHOR));
+    }
+    L = Math.max(0.20, Math.min(0.985, L));
+
+    const C = Math.min(base.C * C_RATIO[i] * st.cm, 0.37);
+    brand[stop] = oklchToHex(L, C, base.H);
+  });
+
+  // 500 级直接用工信输入值，保证「我填的颜色真的出现了」
+  brand[500] = state.brand.toUpperCase();
+
+  // 中性色：继承品牌色相，极低饱和，靠 L 拉开层级
+  const NC = [0.0018, 0.0028, 0.0045, 0.0062, 0.0080, 0.0098, 0.0108, 0.0106, 0.0098, 0.0086, 0.0076];
+  const neutral = {};
+  STOPS.forEach((stop, i) => {
+    neutral[stop] = oklchToHex(L_STOPS[i], NC[i] * (0.6 + st.cm * 0.5), base.H);
+  });
+
+  // 语义色：色相固定，饱和随风格走
+  const cm = st.cm;
+  const semantic = {};
+  Object.entries(SEM).forEach(([k, v]) => {
+    const h = k === 'info' ? base.H : v.h;
+    const solid = oklchToHex(0.575, 0.155 * cm, h);
+    semantic[k] = {
+      bg: oklchToHex(0.965, 0.028 * cm, h),
+      line: oklchToHex(0.875, 0.062 * cm, h),
+      solid,
+      text: oklchToHex(0.442, 0.150 * cm, h),
+      on: pickOn(solid)
+    };
+  });
+
+  // 字阶
+  const r = st.ratio;
+  const spec = [
+    ['xs', -1.5], ['sm', -1], ['base', 0], ['lg', 0.5], ['xl', 1],
+    ['2xl', 2], ['3xl', 3], ['4xl', 4], ['5xl', 5]
+  ];
+  const type = {};
+  spec.forEach(([name, p]) => {
+    const px = Math.round(state.base * Math.pow(r, p));
+    let lh;
+    if (p >= 3) lh = 1.15;
+    else if (p >= 1) lh = 1.3;
+    else if (p >= -1) lh = 1.55;
+    else lh = 1.5;
+    type[name] = {
+      px,
+      lh: Math.round(px * lh),
+      lhRatio: lh,
+      ls: p >= 3 ? -0.02 : p >= 1 ? -0.011 : 0,
+      weight: p >= 1 ? 600 : 400
+    };
+  });
+
+  // 间距 / 圆角 / 投影
+  const spacing = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map(n => ({ n, px: n * 4 }));
+
+  const radius = {
+    none: 0,
+    xs: st.radius[1],
+    sm: st.radius[2],
+    md: st.radius[3],
+    lg: st.radius[4],
+    full: 9999
+  };
+
+  const n5 = neutral[950];
+  const mk = (a, o) => `0 ${o}px ${Math.round(o * 2.6)}px rgba(${hexToRgb(n5).join(',')},${a})`;
+  const shadow = {
+    xs: mk(0.05, 1),
+    sm: mk(0.07, 2),
+    md: mk(0.09, 5),
+    lg: mk(0.11, 9),
+    xl: mk(0.14, 15)
+  };
+
+  // 语义别名层：开发只该引用这一层
+  const alias = {
+    'bg-canvas': neutral[50],
+    'bg-surface': '#FFFFFF',
+    'bg-subtle': neutral[100],
+    'bg-inverse': neutral[950],
+    'text-primary': neutral[950],
+    'text-secondary': neutral[600],
+    'text-tertiary': neutral[500],
+    'text-inverse': '#FFFFFF',
+    'text-brand': contrast(brand[700], '#FFFFFF') >= 4.5 ? brand[700] : brand[800],
+    'border-default': neutral[200],
+    'border-strong': neutral[400],
+    'border-brand': brand[400],
+    'action-primary': brand[600],
+    'action-primary-hover': brand[700],
+    'action-primary-on': pickOn(brand[600]),
+    'focus-ring': brand[400]
+  };
+
+  const totalTokens =
+    Object.keys(brand).length * 2 + Object.keys(neutral).length +
+    Object.keys(semantic).length * 5 + Object.keys(type).length * 3 +
+    spacing.length + Object.keys(radius).length + Object.keys(shadow).length +
+    Object.keys(alias).length;
+
+  state.tokens = {
+    brand, neutral, semantic, type, spacing, radius, shadow, alias,
+    style: state.style, styleLabel: st.label, ratio: r,
+    base: state.base, font: state.font, fontStack: FONTS[state.font],
+    totalTokens, styleMeta: st
+  };
+  return state.tokens;
+}
+
+/* ============================================================
+   5. 渲染
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+function txtColorOn(hex) {
+  return contrast(hex, '#FFFFFF') >= 3.2 ? '#FFFFFF' : '#1A1822';
+}
+
+function renderRamp(el, obj) {
+  el.innerHTML = STOPS.map(s => {
+    const hex = obj[s];
+    return `<div class="ramp-i" style="background:${hex};color:${txtColorOn(hex)}" data-hex="${hex}" title="点击复制 ${hex}">
+      <div class="ramp-n">${s}</div><div class="ramp-h">${hex.replace('#', '')}</div>
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  const t = derive();
+  const colorCount = Object.keys(t.brand).length + Object.keys(t.neutral).length +
+    Object.keys(t.semantic).length * 4 + Object.keys(t.alias).length;
+  $('cntColor').textContent = String(colorCount);
+  $('cntType').textContent = String(Object.keys(t.type).length);
+
+  renderRamp($('rampBrand'), t.brand);
+  renderRamp($('rampNeutral'), t.neutral);
+  $('rampNote').textContent = `${t.styleLabel} · 色相锁定 ${Math.round(rgbToOklch(...hexToRgb(state.brand)).H)}°`;
+
+  $('semGrid').innerHTML = Object.entries(t.semantic).map(([k, v]) => `
+    <div class="sem">
+      <div class="sem-c" style="background:${v.solid};color:${v.on}">${SEM[k].label} ${v.solid}</div>
+      <div class="sem-m">
+        <div class="sem-k" style="color:${v.text}">${k}</div>
+        <div class="sem-v">bg ${v.bg}</div>
+      </div>
+    </div>`).join('');
+
+  // 字体
+  $('typeNote').textContent = `比值 ${t.ratio} · 基准 ${t.base}px · ${['无衬线','衬线','等宽'][['sans','serif','mono'].indexOf(t.font)]}`;
+  $('typeList').innerHTML = Object.entries(t.type).map(([k, v]) => `
+    <div class="type-row">
+      <div class="type-meta">
+        <b>${k}</b>　${v.px}px<br>行高 ${v.lhRatio} / 字距 ${v.ls}em
+      </div>
+      <div class="type-sample" style="font-family:var(--demo-font);font-size:${v.px}px;line-height:${v.lhRatio};letter-spacing:${v.ls}em;font-weight:${v.weight}">
+        设计系统 Design 0123
+      </div>
+    </div>`).join('');
+
+  // 间距
+  $('spList').innerHTML = t.spacing.map(s => `
+    <div class="sp-row">
+      <span class="sp-n">${s.n}</span>
+      <span class="sp-bar" style="width:${Math.min(s.px * 3.2, 380)}px;background:${t.brand[600]}"></span>
+      <span class="sp-v">${s.px}px</span>
+    </div>`).join('');
+
+  // 圆角
+  $('rgGrid').innerHTML = Object.entries(t.radius).map(([k, v]) => `
+    <div class="rg">
+      <div class="rg-b" style="border-radius:${Math.min(v, 22)}px;background:${t.brand[50]};border-color:${t.brand[400]}"></div>
+      <div class="rg-n">${k}</div><div class="rg-v">${v > 9000 ? '9999' : v}px</div>
+    </div>`).join('');
+
+  // 投影
+  $('shGrid').innerHTML = Object.entries(t.shadow).map(([k, v]) => `
+    <div class="sh" style="box-shadow:${v}">${k}</div>`).join('');
+
+  renderDemo(t);
+  renderChecks(t);
+  renderExport(t);
+
+  $('stateChip').textContent = `${t.totalTokens} 个 Token`;
+  $('stateChip').classList.remove('saved');
+}
+
+function renderDemo(t) {
+  const b = t.brand;
+  /* 字体只通过 CSS 变量下发，绝不内联进 style 属性：
+     字体栈含引号，内联会提前闭合 style=""，后面的背景色全部失效 */
+  const fs = `font-family:var(--demo-font)`;
+  document.documentElement.style.setProperty('--demo-font', t.fontStack);
+
+  const btn = (bg, fg, label, extra = '') => `
+    <button style="${fs};height:38px;padding:0 18px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:${bg};color:${fg};border:none;
+      box-shadow:${extra || 'none'};cursor:pointer">${label}</button>`;
+
+  $('demoButtons').innerHTML =
+    btn(b[600], pickOn(b[600]), '主要按钮', t.shadow.xs) +
+    `<button style="${fs};height:38px;padding:0 18px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:#fff;color:${b[700]};
+      border:1px solid ${b[300]};cursor:pointer">次要按钮</button>` +
+    `<button style="${fs};height:38px;padding:0 18px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:transparent;color:${t.neutral[600]};
+      border:none;cursor:pointer">文字按钮</button>` +
+    `<button style="${fs};height:38px;padding:0 18px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:${t.neutral[200]};
+      color:${t.neutral[500]};border:none;cursor:not-allowed">禁用状态</button>`;
+
+  $('demoInputs').innerHTML = `
+    <label style="${fs};display:block;font-size:${t.type.sm.px}px;
+      font-weight:600;color:${t.alias['text-secondary']};margin-bottom:6px">邮箱地址</label>
+    <input style="${fs};width:100%;height:40px;padding:0 12px;
+      font-size:${t.type.base.px}px;border-radius:${t.radius.md}px;
+      border:1px solid ${t.alias['border-default']};background:#fff;color:${t.alias['text-primary']};
+      outline:none" placeholder="you@example.com">
+    <div style="${fs};font-size:${t.type.xs.px}px;color:${t.alias['text-tertiary']};margin-top:5px">
+      我们只会用它发送通知</div>
+    <div style="margin-top:12px">
+      <input style="${fs};width:100%;height:40px;padding:0 12px;
+        font-size:${t.type.base.px}px;border-radius:${t.radius.md}px;
+        border:1.5px solid ${t.semantic.danger.solid};background:#fff;
+        color:${t.alias['text-primary']};outline:none" value="错误的输入">
+      <div style="${fs};font-size:${t.type.xs.px}px;color:${t.semantic.danger.text};margin-top:5px">
+        该邮箱已被注册</div>
+    </div>`;
+
+  $('demoCard').innerHTML = `
+    <div style="${fs};background:#fff;border:1px solid ${t.alias['border-default']};
+      border-radius:${t.radius.lg}px;padding:18px;box-shadow:${t.shadow.sm}">
+      <div style="font-size:${t.type.lg.px}px;font-weight:600;color:${t.alias['text-primary']};
+        letter-spacing:${t.type.lg.ls}em;margin-bottom:5px">卡片标题</div>
+      <div style="font-size:${t.type.sm.px}px;color:${t.alias['text-secondary']};
+        line-height:1.6;margin-bottom:14px">这是卡片的描述文字，用来验证正文层级在既定字阶下的可读性。</div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:${t.type.xs.px}px;font-weight:600;padding:3px 9px;
+          border-radius:${t.radius.full}px;background:${b[50]};color:${b[700]}">设计</span>
+        <span style="font-size:${t.type.xs.px}px;font-weight:600;padding:3px 9px;
+          border-radius:${t.radius.full}px;background:${t.semantic.success.bg};
+          color:${t.semantic.success.text}">已发布</span>
+      </div>
+    </div>`;
+
+  $('demoBadges').innerHTML = Object.entries(t.semantic).map(([k, v]) => `
+    <span style="${fs};font-size:${t.type.xs.px}px;font-weight:600;padding:3px 10px;
+      border-radius:${t.radius.full}px;background:${v.bg};color:${v.text};
+      border:1px solid ${v.line}">${SEM[k].label}</span>`).join('');
+
+  $('demoAlerts').innerHTML = ['info', 'success', 'warning', 'danger'].map(k => {
+    const v = t.semantic[k];
+    return `<div style="${fs};display:flex;gap:10px;align-items:flex-start;
+      padding:11px 13px;border-radius:${t.radius.md}px;background:${v.bg};
+      border:1px solid ${v.line}">
+      <span style="width:7px;height:7px;border-radius:50%;background:${v.solid};
+        margin-top:6px;flex:0 0 7px"></span>
+      <div>
+        <div style="font-size:${t.type.sm.px}px;font-weight:600;color:${v.text};margin-bottom:1px">
+          ${SEM[k].label}提示</div>
+        <div style="font-size:${t.type.xs.px}px;color:${t.alias['text-secondary']};line-height:1.55">
+          这是 ${k} 语义色的正文示例，用于验证背景与文字的对比是否达标。</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderChecks(t) {
+  const items = [];
+  const add = (level, title, desc) => items.push({ level, title, desc });
+  const need = (c, min) => ({ pass: c >= min, ratio: c.toFixed(2) });
+
+  const cPrimary = contrast(t.alias['text-primary'], '#FFFFFF');
+  let r = need(cPrimary, 4.5);
+  add(r.pass ? 'ok' : 'bad', '正文与背景对比度',
+    `主文字 ${t.alias['text-primary']} 于白色背景，${r.ratio}:1（要求 ≥ 4.5:1）`);
+
+  const cSec = contrast(t.alias['text-secondary'], '#FFFFFF');
+  r = need(cSec, 4.5);
+  add(r.pass ? 'ok' : 'warn', '次要文字对比度',
+    `${t.alias['text-secondary']} 于白色背景，${r.ratio}:1${r.pass ? '' : '，低于 4.5:1，长段落慎用'}`);
+
+  const cBrand = contrast(t.alias['action-primary'], '#FFFFFF');
+  r = need(cBrand, 4.5);
+  add(r.pass ? 'ok' : 'warn', '品牌主色对比度',
+    `${t.alias['action-primary']} 于白色背景，${r.ratio}:1${r.pass ? '，可直接作为链接与文字色' : '，仅可用于图形与大色块，不宜作正文字色'}`);
+
+  const onBtn = contrast(t.alias['action-primary-on'], t.alias['action-primary']);
+  r = need(onBtn, 4.5);
+  add(r.pass ? 'ok' : 'bad', '按钮文字对比度',
+    `按钮上文字 ${t.alias['action-primary-on']} 于 ${t.alias['action-primary']}，${r.ratio}:1`);
+
+  // 色阶相邻亮度差
+  let minGap = 1, gapAt = '';
+  for (let i = 1; i < STOPS.length; i++) {
+    const g = Math.abs(relLum(t.brand[STOPS[i]]) - relLum(t.brand[STOPS[i - 1]]));
+    if (g < minGap) { minGap = g; gapAt = `${STOPS[i - 1]}/${STOPS[i]}`; }
+  }
+  add(minGap >= 0.018 ? 'ok' : 'warn', '色阶可分辨度',
+    `最接近的相邻两级为 ${gapAt}，亮度差 ${minGap.toFixed(3)}${minGap >= 0.018 ? '，肉眼可分辨' : '，偏小，建议拉开'}`);
+
+  // 字阶比值
+  add(t.ratio >= 1.2 && t.ratio <= 1.5 ? 'ok' : 'warn', '字阶比值',
+    `当前 ${t.ratio}${t.ratio < 1.2 ? '，低于 1.2 层级不清' : t.ratio > 1.5 ? '，高于 1.5 显得跳脱' : '，落在合理区间 1.2–1.5'}`);
+
+  // 间距基准
+  const allFour = t.spacing.every(s => s.px % 4 === 0);
+  add(allFour ? 'ok' : 'bad', '间距基准一致性',
+    `全部 ${t.spacing.length} 个间距值${allFour ? '均为 4 的整数倍' : '存在非 4 倍数'}`);
+
+  // 语义色对比
+  const badSem = ['success', 'warning', 'danger', 'info'].filter(k => contrast(t.semantic[k].text, t.semantic[k].bg) < 4.5);
+  add(badSem.length === 0 ? 'ok' : 'warn', '语义色可读性',
+    badSem.length === 0 ? '四组语义色的文字与底色均达到 4.5:1'
+      : `${badSem.map(k => SEM[k].label).join('、')} 的文字与底色未达 4.5:1，建议加深文字色`);
+
+  const pass = items.filter(i => i.level === 'ok').length;
+  $('chkPass').textContent = pass;
+  $('chkTotal').textContent = items.length;
+  $('chkList').innerHTML = items.map(i => `
+    <div class="chk-i">
+      <span class="chk-ico ${i.level}">${i.level === 'ok' ? '✓' : '!'}</span>
+      <div class="chk-body">
+        <div class="chk-t">${i.title}</div>
+        <div class="chk-d">${i.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   6. 导出产物
+   ============================================================ */
+const EXPORTS = [
+  { key: 'tokens', label: 'tokens.json' },
+  { key: 'css', label: 'variables.css' },
+  { key: 'tailwind', label: 'tailwind.config.js' },
+  { key: 'figma', label: 'figma-variables.json' },
+  { key: 'spec', label: 'spec.md' }
+];
+
+function buildExport(t, key) {
+  const p = state.prefix || 'au';
+  if (key === 'tokens') {
+    const o = {
+      $description: `${state.name} 设计令牌 · 由 AURORA 规范生成器产出`,
+      $style: t.styleLabel,
+      $version: '1.0.0',
+      color: {
+        brand: Object.fromEntries(STOPS.map(s => [String(s), { $type: 'color', $value: t.brand[s] }])),
+        neutral: Object.fromEntries(STOPS.map(s => [String(s), { $type: 'color', $value: t.neutral[s] }])),
+        ...Object.fromEntries(Object.entries(t.semantic).map(([k, v]) => [k, {
+          bg: { $type: 'color', $value: v.bg },
+          line: { $type: 'color', $value: v.line },
+          solid: { $type: 'color', $value: v.solid },
+          text: { $type: 'color', $value: v.text }
+        }]))
+      },
+      alias: Object.fromEntries(Object.entries(t.alias).map(([k, v]) => [k, { $type: 'color', $value: v }])),
+      typography: Object.fromEntries(Object.entries(t.type).map(([k, v]) => [k, {
+        $type: 'typography',
+        $value: { fontSize: `${v.px}px`, lineHeight: String(v.lhRatio), letterSpacing: `${v.ls}em`, fontWeight: v.weight, fontFamily: t.fontStack }
+      }])),
+      spacing: Object.fromEntries(t.spacing.map(s => [String(s.n), { $type: 'dimension', $value: `${s.px}px` }])),
+      radius: Object.fromEntries(Object.entries(t.radius).map(([k, v]) => [k, { $type: 'dimension', $value: v > 9000 ? '9999px' : `${v}px` }])),
+      shadow: Object.fromEntries(Object.entries(t.shadow).map(([k, v]) => [k, { $type: 'shadow', $value: v }]))
+    };
+    return JSON.stringify(o, null, 2);
+  }
+
+  if (key === 'css') {
+    let s = `/* ${state.name} · 由 AURORA 规范生成器产出\n   风格：${t.styleLabel}　字阶比值：${t.ratio}　基准：${t.base}px */\n\n:root {\n`;
+    s += `  /* ── 品牌色 ── */\n`;
+    STOPS.forEach(x => s += `  --${p}-brand-${x}: ${t.brand[x]};\n`);
+    s += `\n  /* ── 中性色 ── */\n`;
+    STOPS.forEach(x => s += `  --${p}-neutral-${x}: ${t.neutral[x]};\n`);
+    s += `\n  /* ── 语义色 ── */\n`;
+    Object.entries(t.semantic).forEach(([k, v]) => {
+      s += `  --${p}-${k}-bg: ${v.bg};\n  --${p}-${k}-line: ${v.line};\n`;
+      s += `  --${p}-${k}-solid: ${v.solid};\n  --${p}-${k}-text: ${v.text};\n`;
+    });
+    s += `\n  /* ── 别名层（组件只应引用这一层）── */\n`;
+    Object.entries(t.alias).forEach(([k, v]) => s += `  --${p}-${k}: ${v};\n`);
+    s += `\n  /* ── 字阶 ── */\n`;
+    Object.entries(t.type).forEach(([k, v]) => {
+      s += `  --${p}-font-${k}-size: ${v.px}px;\n  --${p}-font-${k}-lh: ${v.lhRatio};\n  --${p}-font-${k}-ls: ${v.ls}em;\n`;
+    });
+    s += `\n  /* ── 间距 ── */\n`;
+    t.spacing.forEach(x => s += `  --${p}-space-${x.n}: ${x.px}px;\n`);
+    s += `\n  /* ── 圆角 ── */\n`;
+    Object.entries(t.radius).forEach(([k, v]) => s += `  --${p}-radius-${k}: ${v > 9000 ? '9999px' : v + 'px'};\n`);
+    s += `\n  /* ── 投影 ── */\n`;
+    Object.entries(t.shadow).forEach(([k, v]) => s += `  --${p}-shadow-${k}: ${v};\n`);
+    s += `\n  /* ── 字体 ── */\n  --${p}-font-family: ${t.fontStack};\n`;
+    s += `}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n`;
+    s += `    --${p}-bg-canvas: ${t.neutral[950]};\n`;
+    s += `    --${p}-bg-surface: ${t.neutral[900]};\n`;
+    s += `    --${p}-bg-subtle: ${t.neutral[800]};\n`;
+    s += `    --${p}-text-primary: ${t.neutral[50]};\n`;
+    s += `    --${p}-text-secondary: ${t.neutral[300]};\n`;
+    s += `    --${p}-text-tertiary: ${t.neutral[400]};\n`;
+    s += `    --${p}-border-default: ${t.neutral[800]};\n`;
+    s += `    --${p}-border-strong: ${t.neutral[700]};\n`;
+    s += `  }\n}\n`;
+    return s;
+  }
+
+  if (key === 'tailwind') {
+    let s = `/** ${state.name} · Tailwind 配置片段\n *  用法：合并进 tailwind.config.js 的 theme.extend\n */\nmodule.exports = {\n  theme: {\n    extend: {\n`;
+    s += `      colors: {\n`;
+    s += `        brand: {\n`;
+    STOPS.forEach(x => s += `          ${x}: '${t.brand[x]}',\n`);
+    s += `          DEFAULT: '${t.brand[600]}',\n        },\n`;
+    s += `        neutral: {\n`;
+    STOPS.forEach(x => s += `          ${x}: '${t.neutral[x]}',\n`);
+    s += `        },\n`;
+    Object.entries(t.semantic).forEach(([k, v]) => {
+      s += `        ${k}: { bg: '${v.bg}', line: '${v.line}', DEFAULT: '${v.solid}', text: '${v.text}' },\n`;
+    });
+    s += `      },\n      fontSize: {\n`;
+    Object.entries(t.type).forEach(([k, v]) => {
+      s += `        '${k}': ['${v.px}px', { lineHeight: '${v.lhRatio}', letterSpacing: '${v.ls}em', fontWeight: '${v.weight}' }],\n`;
+    });
+    s += `      },\n      spacing: {\n`;
+    t.spacing.forEach(x => s += `        '${x.n}': '${x.px}px',\n`);
+    s += `      },\n      borderRadius: {\n`;
+    Object.entries(t.radius).forEach(([k, v]) => s += `        '${k}': '${v > 9000 ? '9999px' : v + 'px'}',\n`);
+    s += `      },\n      boxShadow: {\n`;
+    Object.entries(t.shadow).forEach(([k, v]) => s += `        '${k}': '${v}',\n`);
+    s += `      },\n      fontFamily: {\n        sans: [${t.fontStack.split(',').map(x => `'${x.trim().replace(/^["']|["']$/g, '')}'`).join(', ')}],\n      },\n`;
+    s += `    },\n  },\n};\n`;
+    return s;
+  }
+
+  if (key === 'figma') {
+    const o = {};
+    STOPS.forEach(x => { o[`brand/${x}`] = { $type: 'color', $value: t.brand[x] }; });
+    STOPS.forEach(x => { o[`neutral/${x}`] = { $type: 'color', $value: t.neutral[x] }; });
+    Object.entries(t.semantic).forEach(([k, v]) => {
+      o[`${k}/bg`] = { $type: 'color', $value: v.bg };
+      o[`${k}/line`] = { $type: 'color', $value: v.line };
+      o[`${k}/solid`] = { $type: 'color', $value: v.solid };
+      o[`${k}/text`] = { $type: 'color', $value: v.text };
+    });
+    Object.entries(t.alias).forEach(([k, v]) => { o[`alias/${k}`] = { $type: 'color', $value: v }; });
+    t.spacing.forEach(x => { o[`spacing/${x.n}`] = { $type: 'spacing', $value: `${x.px}px` }; });
+    Object.entries(t.radius).forEach(([k, v]) => {
+      o[`radius/${k}`] = { $type: 'borderRadius', $value: v > 9000 ? '9999px' : `${v}px` };
+    });
+    Object.entries(t.type).forEach(([k, v]) => {
+      o[`font/${k}/size`] = { $type: 'fontSizes', $value: `${v.px}px` };
+      o[`font/${k}/lineHeight`] = { $type: 'lineHeights', $value: String(v.lhRatio) };
+    });
+    return JSON.stringify(o, null, 2);
+  }
+
+  // spec.md
+  let m = `# ${state.name} 设计规范\n\n`;
+  m += `> 由 AURORA 规范生成器产出　风格 **${t.styleLabel}**　字阶比值 ${t.ratio}　基准字号 ${t.base}px\n\n`;
+  m += `## 色彩\n\n### 品牌色阶\n\n| 级 | 色值 |\n|---|---|\n`;
+  STOPS.forEach(x => { m += `| ${x} | \`${t.brand[x]}\` |\n`; });
+  m += `\n### 中性色阶\n\n| 级 | 色值 |\n|---|---|\n`;
+  STOPS.forEach(x => { m += `| ${x} | \`${t.neutral[x]}\` |\n`; });
+  m += `\n### 语义色\n\n| 语义 | 底色 | 描边 | 实色 | 文字 |\n|---|---|---|---|---|\n`;
+  Object.entries(t.semantic).forEach(([k, v]) => {
+    m += `| ${SEM[k].label} | \`${v.bg}\` | \`${v.line}\` | \`${v.solid}\` | \`${v.text}\` |\n`;
+  });
+  m += `\n## 字体\n\n| 层级 | 字号 | 行高 | 字距 | 字重 |\n|---|---|---|---|---|\n`;
+  Object.entries(t.type).forEach(([k, v]) => {
+    m += `| ${k} | ${v.px}px | ${v.lhRatio} | ${v.ls}em | ${v.weight} |\n`;
+  });
+  m += `\n## 间距\n\n基准单位 **4px**，所有间距必须是 4 的整数倍。\n\n| 名 | 值 |\n|---|---|\n`;
+  t.spacing.forEach(x => { m += `| ${x.n} | ${x.px}px |\n`; });
+  m += `\n## 圆角\n\n| 名 | 值 |\n|---|---|\n`;
+  Object.entries(t.radius).forEach(([k, v]) => { m += `| ${k} | ${v > 9000 ? '9999px' : v + 'px'} |\n`; });
+  m += `\n## 投影\n\n| 名 | 值 |\n|---|---|\n`;
+  Object.entries(t.shadow).forEach(([k, v]) => { m += `| ${k} | \`${v}\` |\n`; });
+  m += `\n## 别名层\n\n> 组件只应引用这一层，不要直接引用原始色阶。换肤时只需替换这一层。\n\n| 别名 | 值 |\n|---|---|\n`;
+  Object.entries(t.alias).forEach(([k, v]) => { m += `| \`${k}\` | \`${v}\` |\n`; });
+  m += `\n## 可访问性\n\n`;
+  m += `- 主文字与白底对比度 **${contrast(t.alias['text-primary'], '#FFFFFF').toFixed(2)}:1**\n`;
+  m += `- 品牌主色与白底对比度 **${contrast(t.alias['action-primary'], '#FFFFFF').toFixed(2)}:1**\n`;
+  m += `- 按钮文字与按钮底对比度 **${contrast(t.alias['action-primary-on'], t.alias['action-primary']).toFixed(2)}:1**\n\n`;
+  m += `正文要求 ≥ 4.5:1，大字 ≥ 3:1（WCAG AA）。\n`;
+  return m;
+}
+
+function renderExport(t) {
+  $('exHead').innerHTML = EXPORTS.map(e =>
+    `<button class="ex-tab ${e.key === state.exportKey ? 'on' : ''}" data-ex="${e.key}">${e.label}</button>`
+  ).join('');
+  $('exCode').textContent = buildExport(t, state.exportKey);
+}
+
+/* ============================================================
+   7. 交互
+   ============================================================ */
+function setBrand(hex, syncInput = true) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return;
+  state.brand = '#' + hex.replace('#', '').toUpperCase();
+  if (syncInput) {
+    $('hexInput').value = state.brand;
+    $('colorInput').value = state.brand.toLowerCase();
+  }
+  document.querySelectorAll('.pd').forEach(d =>
+    d.classList.toggle('on', d.dataset.hex.toUpperCase() === state.brand));
+  render();
+}
+
+$('presets').innerHTML = PRESETS_HEX.map(h =>
+  `<button class="pd" data-hex="${h}" style="background:${h}" title="${h}"></button>`).join('');
+
+$('presetList').innerHTML = Object.entries(STYLES).map(([k, v]) => `
+  <button class="opt ${k === state.style ? 'on' : ''}" data-style="${k}">
+    <span class="opt-viz"><i></i><i></i><i></i></span>
+    <span class="opt-txt"><span class="opt-t">${v.label}</span><span class="opt-d">${v.desc}</span></span>
+    <span class="opt-check"></span>
+  </button>`).join('');
+
+document.addEventListener('click', e => {
+  const pd = e.target.closest('.pd');
+  if (pd) { setBrand(pd.dataset.hex); return; }
+
+  const opt = e.target.closest('.opt');
+  if (opt) {
+    state.style = opt.dataset.style;
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === opt));
+    render(); return;
+  }
+
+  const tab = e.target.closest('.tab');
+  if (tab) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === tab));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + tab.dataset.p));
+    return;
+  }
+
+  const ext = e.target.closest('.ex-tab');
+  if (ext) { state.exportKey = ext.dataset.ex; renderExport(state.tokens); return; }
+
+  const ramp = e.target.closest('.ramp-i');
+  if (ramp) {
+    const v = ramp.dataset.hex;
+    navigator.clipboard?.writeText(v).then(() => {
+      const old = $('stateChip').textContent;
+      $('stateChip').textContent = `已复制 ${v}`;
+      $('stateChip').classList.add('saved');
+      setTimeout(() => { $('stateChip').textContent = old; $('stateChip').classList.remove('saved'); }, 1200);
+    });
+    return;
+  }
+});
+
+$('colorInput').addEventListener('input', e => setBrand(e.target.value));
+$('hexInput').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  if (/^#?[0-9a-fA-F]{6}$/.test(v) || /^#?[0-9a-fA-F]{3}$/.test(v)) setBrand(v, false);
+});
+$('hexInput').addEventListener('blur', e => { e.target.value = state.brand; });
+
+$('fontSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.font = b.dataset.font;
+  [...$('fontSeg').children].forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+$('sizeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.base = +b.dataset.size;
+  [...$('sizeSeg').children].forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+$('projName').addEventListener('input', e => { state.name = e.target.value || 'Untitled'; render(); });
+$('tokenPrefix').addEventListener('input', e => {
+  state.prefix = (e.target.value || 'au').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'au';
+  render();
+});
+$('resetBtn').addEventListener('click', () => {
+  state.style = 'pro'; state.font = 'sans'; state.base = 16;
+  state.name = 'AURORA'; state.prefix = 'au';
+  $('projName').value = 'AURORA'; $('tokenPrefix').value = 'au';
+  [...$('fontSeg').children].forEach((x, i) => x.classList.toggle('on', i === 0));
+  [...$('sizeSeg').children].forEach(x => x.classList.toggle('on', x.dataset.size === '16'));
+  document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.dataset.style === 'pro'));
+  setBrand('#6D3FD4');
+});
+$('jumpExport').addEventListener('click', () => {
+  state.exportKey = 'tokens';
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.p === 'export'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-export'));
+  render();
+  setTimeout(() => {
+    $('stateChip').textContent = '已就绪，可下载';
+    $('stateChip').classList.add('saved');
+  }, 60);
+});
+
+$('copyBtn').addEventListener('click', async () => {
+  const code = $('exCode').textContent;
+  try {
+    await navigator.clipboard.writeText(code);
+    $('copyBtn').textContent = '已复制';
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = code; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    $('copyBtn').textContent = '已复制';
+  }
+  setTimeout(() => $('copyBtn').textContent = '复制', 1400);
+});
+
+$('dlBtn').addEventListener('click', () => {
+  const map = { tokens: 'json', css: 'css', tailwind: 'js', figma: 'json', spec: 'md' };
+  const name = `${state.prefix}-${state.exportKey === 'tokens' ? 'tokens' : state.exportKey}.${map[state.exportKey]}`;
+  const blob = new Blob([$('exCode').textContent], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+/* ============================================================
+   8. 图片来源取色：简化 k-means + 饱和度加权
+   注意必须排除近白/近黑与低饱和像素，否则抽出来永远是一片浅灰
+   ============================================================ */
+$('pickImg').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const S = 120;
+    const c = document.createElement('canvas');
+    const scale = Math.min(S / img.width, S / img.height, 1);
+    c.width = Math.max(1, Math.round(img.width * scale));
+    c.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+
+    const pts = [];
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 200) continue;
+      const o = rgbToOklch(d[i], d[i + 1], d[i + 2]);
+      if (o.L > 0.93 || o.L < 0.14 || o.C < 0.035) continue;
+      pts.push([d[i], d[i + 1], d[i + 2]]);
+    }
+    if (!pts.length) { $('stateChip').textContent = '图片里没找到可用色'; return; }
+
+    // 初始中心均匀取样
+    const K = Math.min(6, pts.length);
+    let centers = [];
+    for (let i = 0; i < K; i++) centers.push(pts[Math.floor(i * pts.length / K)].slice());
+
+    for (let it = 0; it < 12; it++) {
+      const buckets = Array.from({ length: K }, () => []);
+      for (const p of pts) {
+        let bi = 0, bd = Infinity;
+        for (let j = 0; j < K; j++) {
+          const q = centers[j];
+          const dist = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+          if (dist < bd) { bd = dist; bi = j; }
+        }
+        buckets[bi].push(p);
+      }
+      centers = buckets.map((b, j) => b.length
+        ? [0, 1, 2].map(ch => b.reduce((s, p) => s + p[ch], 0) / b.length)
+        : centers[j]);
+    }
+
+    // 打分：数量 × 饱和度，兼顾"主色"与"有彩度"
+    let best = null, bestScore = -1;
+    centers.forEach(cl => {
+      const o = rgbToOklch(...cl);
+      const count = pts.filter(p => {
+        const dist = (p[0] - cl[0]) ** 2 + (p[1] - cl[1]) ** 2 + (p[2] - cl[2]) ** 2;
+        return dist < 900;
+      }).length;
+      const score = count * (0.35 + o.C * 5);
+      if (score > bestScore && o.C > 0.04) { bestScore = score; best = cl; }
+    });
+
+    if (best) setBrand(rgbToHex(best));
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => { $('stateChip').textContent = '图片读取失败'; };
+  img.src = URL.createObjectURL(f);
+  e.target.value = '';
+});
+
+/* ============================================================
+   9. 启动
+   ============================================================ */
+setBrand('#6D3FD4');
+</script>
+</body>
+</html>

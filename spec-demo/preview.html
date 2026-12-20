@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金融 · 财税 · 规范预览</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ background:#F6F7F7;color:#2A2D2E;font-size:14px;line-height:1.6;padding:36px 28px 80px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:#787E80;font-size:13px;margin-bottom:30px}
+h2{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+ color:#787E80;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid #DBDEDF}
+h2:first-of-type{margin-top:0}
+.card{background:#FFFFFF;border:1px solid #DBDEDF;border-radius:12px;padding:18px}
+.sw{display:grid;grid-template-columns:repeat(11,1fr);gap:0;border-radius:8px;overflow:hidden}
+.swi{padding:10px 4px;font-size:9px;text-align:center;line-height:1.4}
+.swi b{display:block;font-size:10px;margin-bottom:2px}
+.swi span{opacity:.82;font-size:8px;word-break:break-all}
+.swl{font-size:11px;color:#787E80;margin:6px 0 16px}
+.tr{margin-bottom:12px}
+.trk{font-size:10px;color:#787E80;margin-bottom:2px;font-family:ui-monospace,monospace}
+.spr{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:11px}
+.spr code{width:26px;color:#787E80;font-size:10px}
+.spr i{display:block;height:9px;background:#0E6F83;border-radius:2px}
+.spr em{color:#787E80;font-style:normal;font-size:10px}
+.rr,.shr{display:inline-block;text-align:center;margin:0 14px 14px 0;vertical-align:top}
+.rr i{display:block;width:56px;height:56px;background:#fff;border:2px solid #AECED6;margin-bottom:5px}
+.rr code,.shr code{display:block;font-size:10px;color:#787E80}
+.rr em{font-size:9px;color:#AEB3B4;font-style:normal}
+.shr i{display:block;width:70px;height:46px;background:#fff;border-radius:12px;margin-bottom:6px}
+.sc{display:inline-block;margin:0 10px 12px 0}
+.scb{width:132px;height:52px;border-radius:8px;display:grid;place-items:center}
+.scb span{padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600}
+.scl{font-size:10px;color:#787E80;margin-top:4px}
+.cp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:13px}
+.bpri{background:#0E6F83;color:#FFFFFF;border:none;padding:8px 18px;border-radius:12px;
+ font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.bpri:hover{background:#095969}
+.bsec{background:transparent;color:#2A2D2E;border:1px solid #AEB3B4;padding:8px 18px;
+ border-radius:12px;font-size:13px;cursor:pointer}
+.bgho{background:transparent;color:#0E6F83;border:none;font-size:13px;cursor:pointer;padding:8px 4px}
+.inp{height:32px;padding:0 10px;border:1px solid #DBDEDF;border-radius:12px;
+ font-size:13px;width:240px;background:#fff;color:#2A2D2E;font-family:inherit}
+.inp:focus{outline:none;border-color:#0E6F83;box-shadow:0 0 0 3px #CDDEE3}
+.lab{font-size:11px;font-weight:600}
+.tag{padding:2px 9px;border-radius:8px;font-size:11px;font-weight:600}
+.t1{background:#E4FAE9;color:#006832}
+.t2{background:#FCF2E3;color:#724E00}
+.t3{background:#FCF0EF;color:#922F29}
+.mcs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:6px}
+.mc{background:#FFFFFF;border:1px solid #DBDEDF;border-radius:12px;padding:14px 16px}
+.mcl{font-size:11px;color:#787E80;margin-bottom:5px}
+.mcv{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.mcd{font-size:10px;color:#787E80;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #DBDEDF;vertical-align:top}
+th{font-size:10px;color:#787E80;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+td.ok{color:#359055;font-weight:600}td.bad{color:#CD4941;font-weight:600}
+td.why{color:#787E80;font-size:11px;line-height:1.6}
+.dark{background:#101314;border-radius:12px;padding:20px;margin-top:12px}
+.dark h3{font-size:14px;font-weight:600;color:#ECF1F3;margin-bottom:4px}
+.dark p{font-size:11px;color:#B0BABD;margin-bottom:16px}
+.dsw{display:inline-flex;align-items:center;gap:7px;margin:0 14px 10px 0;font-size:10px;color:#B0BABD}
+.dsw i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.12)}
+.dsw code{color:#B0BABD;font-size:9px;opacity:.75}
+.foot{text-align:center;color:#AEB3B4;font-size:11px;margin-top:44px}
+</style></head><body><div class="wrap">
+
+<h1>金融 · 财税 · 规范预览</h1>
+<div class="sub">场景 数据看板　色相 216°　彩度 0.099　字阶 1.234　主色 #0E6F83</div>
+
+<h2>品牌色阶</h2>
+<div class="sw"><div class="swi" style="background:#E0E8EB;color:#2B2B2B"><b>50</b><span>#E0E8EB</span></div><div class="swi" style="background:#CDDEE3;color:#2B2B2B"><b>100</b><span>#CDDEE3</span></div><div class="swi" style="background:#AECED6;color:#2B2B2B"><b>200</b><span>#AECED6</span></div><div class="swi" style="background:#89BAC7;color:#2B2B2B"><b>300</b><span>#89BAC7</span></div><div class="swi" style="background:#58A3B6;color:#FFFFFF"><b>400</b><span>#58A3B6</span></div><div class="swi" style="background:#14879E;color:#FFFFFF"><b>500</b><span>#14879E</span></div><div class="swi" style="background:#0E6F83;color:#FFFFFF"><b>600</b><span>#0E6F83</span></div><div class="swi" style="background:#095969;color:#FFFFFF"><b>700</b><span>#095969</span></div><div class="swi" style="background:#054552;color:#FFFFFF"><b>800</b><span>#054552</span></div><div class="swi" style="background:#03353F;color:#FFFFFF"><b>900</b><span>#03353F</span></div><div class="swi" style="background:#01262E;color:#FFFFFF"><b>950</b><span>#01262E</span></div></div><div class="swl">brand 50 → 950，600 为主色</div>
+<h2>中性色阶</h2>
+<div class="sw"><div class="swi" style="background:#F6F7F7;color:#2B2B2B"><b>50</b><span>#F6F7F7</span></div><div class="swi" style="background:#ECEEEF;color:#2B2B2B"><b>100</b><span>#ECEEEF</span></div><div class="swi" style="background:#DBDEDF;color:#2B2B2B"><b>200</b><span>#DBDEDF</span></div><div class="swi" style="background:#C6CACB;color:#2B2B2B"><b>300</b><span>#C6CACB</span></div><div class="swi" style="background:#AEB3B4;color:#FFFFFF"><b>400</b><span>#AEB3B4</span></div><div class="swi" style="background:#919799;color:#FFFFFF"><b>500</b><span>#919799</span></div><div class="swi" style="background:#787E80;color:#FFFFFF"><b>600</b><span>#787E80</span></div><div class="swi" style="background:#606667;color:#FFFFFF"><b>700</b><span>#606667</span></div><div class="swi" style="background:#4B5052;color:#FFFFFF"><b>800</b><span>#4B5052</span></div><div class="swi" style="background:#3A3E3F;color:#FFFFFF"><b>900</b><span>#3A3E3F</span></div><div class="swi" style="background:#2A2D2E;color:#FFFFFF"><b>950</b><span>#2A2D2E</span></div></div><div class="swl">neutral 50 → 950，正文与背景都从这里取</div>
+
+<h2>语义色</h2>
+<div><div class="sc"><div class="scb" style="background:#E4FAE9;border:1px solid #B6E5C1;color:#006832"><span style="background:#359055;color:#191721">success</span></div><div class="scl">成功<br><code>#359055</code></div></div><div class="sc"><div class="scb" style="background:#FCF2E3;border:1px solid #F0D2A4;color:#724E00"><span style="background:#9F7322;color:#FFFFFF">warning</span></div><div class="scl">警告<br><code>#9F7322</code></div></div><div class="sc"><div class="scb" style="background:#FCF0EF;border:1px solid #F4CCC7;color:#922F29"><span style="background:#CD4941;color:#FFFFFF">danger</span></div><div class="scl">危险<br><code>#CD4941</code></div></div><div class="sc"><div class="scb" style="background:#E6F7FC;border:1px solid #A4E3F3;color:#006072"><span style="background:#1B8AA1;color:#191721">info</span></div><div class="scl">信息<br><code>#1B8AA1</code></div></div></div>
+
+<h2>字号层级</h2>
+<div class="card"><div class="tr"><div class="trk">xs · 11px / 1.51</div><div style="font-size:11px;line-height:1.51;letter-spacing:0em;font-weight:400">把复杂的事说清楚</div></div><div class="tr"><div class="trk">sm · 12px / 1.56</div><div style="font-size:12px;line-height:1.56;letter-spacing:0em;font-weight:400">把复杂的事说清楚</div></div><div class="tr"><div class="trk">base · 13px / 1.56</div><div style="font-size:13px;line-height:1.56;letter-spacing:0em;font-weight:400">把复杂的事说清楚</div></div><div class="tr"><div class="trk">lg · 14px / 1.56</div><div style="font-size:14px;line-height:1.56;letter-spacing:0em;font-weight:400">把复杂的事说清楚</div></div><div class="tr"><div class="trk">xl · 16px / 1.29</div><div style="font-size:16px;line-height:1.29;letter-spacing:-0.012em;font-weight:600">把复杂的事说清楚</div></div><div class="tr"><div class="trk">2xl · 20px / 1.29</div><div style="font-size:20px;line-height:1.29;letter-spacing:-0.012em;font-weight:600">把复杂的事说清楚</div></div><div class="tr"><div class="trk">3xl · 24px / 1.15</div><div style="font-size:24px;line-height:1.15;letter-spacing:-0.022em;font-weight:600">把复杂的事说清楚</div></div><div class="tr"><div class="trk">4xl · 30px / 1.15</div><div style="font-size:30px;line-height:1.15;letter-spacing:-0.022em;font-weight:600">把复杂的事说清楚</div></div><div class="tr"><div class="trk">5xl · 37px / 1.15</div><div style="font-size:37px;line-height:1.15;letter-spacing:-0.022em;font-weight:600">把复杂的事说清楚</div></div></div>
+
+<h2>间距</h2>
+<div class="card"><div class="spr"><code>4</code><i style="width:4px"></i><em>4px</em></div><div class="spr"><code>8</code><i style="width:8px"></i><em>8px</em></div><div class="spr"><code>12</code><i style="width:12px"></i><em>12px</em></div><div class="spr"><code>16</code><i style="width:16px"></i><em>16px</em></div><div class="spr"><code>20</code><i style="width:20px"></i><em>20px</em></div><div class="spr"><code>24</code><i style="width:24px"></i><em>24px</em></div><div class="spr"><code>32</code><i style="width:32px"></i><em>32px</em></div><div class="spr"><code>40</code><i style="width:40px"></i><em>40px</em></div><div class="spr"><code>48</code><i style="width:48px"></i><em>48px</em></div><div class="spr"><code>64</code><i style="width:64px"></i><em>64px</em></div></div>
+
+<h2>圆角</h2>
+<div class="card"><div class="rr"><i style="border-radius:0px"></i><code>none</code><em>0px</em></div><div class="rr"><i style="border-radius:5px"></i><code>xs</code><em>5px</em></div><div class="rr"><i style="border-radius:8px"></i><code>sm</code><em>8px</em></div><div class="rr"><i style="border-radius:12px"></i><code>md</code><em>12px</em></div><div class="rr"><i style="border-radius:18px"></i><code>lg</code><em>18px</em></div><div class="rr"><i style="border-radius:25px"></i><code>xl</code><em>25px</em></div><div class="rr"><i style="border-radius:9999px"></i><code>full</code><em>9999px</em></div></div>
+
+<h2>阴影</h2>
+<div class="card"><div class="shr"><i style="box-shadow:0 1px 3px rgba(42,45,46,0.029)"></i><code>xs</code></div><div class="shr"><i style="box-shadow:0 2px 5px rgba(42,45,46,0.038)"></i><code>sm</code></div><div class="shr"><i style="box-shadow:0 5px 13px rgba(42,45,46,0.054)"></i><code>md</code></div><div class="shr"><i style="box-shadow:0 9px 23px rgba(42,45,46,0.064)"></i><code>lg</code></div><div class="shr"><i style="box-shadow:0 15px 38px rgba(42,45,46,0.083)"></i><code>xl</code></div></div>
+
+<h2>组件示例</h2>
+<div class="card"><div class="cp"><button class="bpri">主按钮</button><button class="bsec">次按钮</button><button class="bgho">文字按钮</button></div><div class="cp"><input class="inp" placeholder="聚焦时边框变品牌色 + 光晕"><select class="inp"><option>选择一项</option></select></div><div class="cp"><label class="lab">字段标签在输入框上方</label></div><div class="cp"><span class="tag t1">已完成</span><span class="tag t2">进行中</span><span class="tag t3">已逾期</span></div></div>
+
+<h2>指标卡</h2>
+<div class="mcs"><div class="mc"><div class="mcl">在管账目</div><div class="mcv">1,284</div><div class="mcd">较上月 +6.2%</div></div><div class="mc"><div class="mcl">待审金额</div><div class="mcv">¥ 86.9k</div><div class="mcd">较上月 +6.2%</div></div><div class="mc"><div class="mcl">逾期率</div><div class="mcv">2.4%</div><div class="mcd">较上月 +6.2%</div></div></div>
+
+<h2>深色模式</h2>
+<div class="dark"><h3>深色是独立取色，不是反色</h3>
+<p>表面越靠前越亮，文字最高到接近白 —— 纯白在暗底会发光刺眼。</p><div class="dsw"><i style="background:#101314"></i><span>canvas</span><code>#101314</code></div><div class="dsw"><i style="background:#181D1F"></i><span>raised</span><code>#181D1F</code></div><div class="dsw"><i style="background:#22282A"></i><span>overlay</span><code>#22282A</code></div><div class="dsw"><i style="background:#080B0C"></i><span>sunken</span><code>#080B0C</code></div><div class="dsw"><i style="background:#ECF1F3"></i><span>primary</span><code>#ECF1F3</code></div><div class="dsw"><i style="background:#B0BABD"></i><span>secondary</span><code>#B0BABD</code></div><div class="dsw"><i style="background:#7E898C"></i><span>tertiary</span><code>#7E898C</code></div><div class="dsw"><i style="background:#545D60"></i><span>disabled</span><code>#545D60</code></div><div class="dsw"><i style="background:#58B174"></i><span>success</span><code>#58B174</code></div><div class="dsw"><i style="background:#BE924A"></i><span>warning</span><code>#BE924A</code></div><div class="dsw"><i style="background:#E2776C"></i><span>danger</span><code>#E2776C</code></div><div class="dsw"><i style="background:#4BA9C0"></i><span>info</span><code>#4BA9C0</code></div></div>
+
+<h2>可读性检查</h2>
+<table><tr><th>检查项</th><th>实测</th><th>底线</th><th>结果</th></tr><tr><td>正文 / 背景</td><td class="ok">13.88:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>次要文字 / 背景</td><td class="ok">8.18:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>按钮文字 / 按钮</td><td class="ok">5.80:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>深色正文 / 深色底</td><td class="ok">16.39:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>深色次要文字 / 深色底</td><td class="ok">9.42:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>深色按钮文字</td><td class="ok">6.18:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>链接色 / 背景</td><td class="ok">7.94:1</td><td>≥4.5:1</td><td>通过</td></tr><tr><td>辅助文字 / 背景</td><td class="ok">5.84:1</td><td>≥4.2:1</td><td>通过</td></tr></table>
+
+<h2>推导依据</h2>
+<table><tr><th>项</th><th>结论</th><th>为什么</th></tr><tr><td><b>主色</b></td><td><b>湖蓝</b>（色相 216°），偏冷</td><td class="why">金融这个行业，蓝系是金融的信任惯例。你的描述读出来是「偏冷」的倾向，所以从行业基准 228° 朝冷的方向挪了 12°。</td></tr><tr><td><b>饱和度</b></td><td><b>内敛</b>（彩度 0.099）</td><td class="why">216° 这个色相在屏幕上能显示的最大彩度只有 0.099，我想要更高的饱和度也调不上去 —— 硬推会溢出成脏色。所以按色域上限封顶，结果仍是个偏内敛的颜色，这是色相本身的限制。</td></tr><tr><td><b>字号层级</b></td><td>层级紧凑</td><td class="why">最大标题只有正文的 2.9 倍，节奏紧凑，一屏能放更多内容 —— 适合后台和看板，但营销页会显得没有重点。</td></tr><tr><td><b>圆角</b></td><td>适中（基准 12px）</td><td class="why">圆角中等，形态中性 —— 这是在「亲和」和「专业」之间最不容易出错的位置。</td></tr><tr><td><b>深色模式</b></td><td>独立配了一套色，不是把浅色反过来</td><td class="why">直接反色是最常见的错法：色相会歪、饱和度会爆，看起来很廉价。深色的表面层级也是反的 —— 越靠前的卡片越亮，而浅色下是越靠前越白。另外纯白字压在暗底上会「发光」刺眼，所以最高只用到接近白而非纯白。</td></tr><tr><td><b>屏幕适配</b></td><td>5 档宽度，从 640px 到 1536px</td><td class="why">桌面从 1024px 起就不再增加栏数了，改成放大左右留白。因为一行字太宽反而难读，超过 75 个字眼睛会累。</td></tr><tr><td><b>文字色</b></td><td>次要文字自动加深 2 级（600 → 800 级）</td><td class="why">按常见做法把次要文字取在 600 级，在白色底上只有 4.12:1，达不到 4.5 的正文底线 —— 肉眼看起来「还行」，但对视力不佳的用户已经偏淡。而且辅助文字也落在同一级，三级文字看不出层次。所以次要文字往下挪 2 级，既保住可读性，也把层次拉开。</td></tr></table>
+
+<div class="foot">由 design-spec-studio 生成　可直接双击打开</div>
+</div></body></html>

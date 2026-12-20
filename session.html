@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%278%27%20fill%3D%27%236A3CD1%27%2F%3E%3Cpath%20d%3D%27M11%209v14M21%209v14M11%2016h10%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E">
+<title>规范工作室 · 新会话</title>
+<style>
+/* ==========================================================================
+   新会话入口页
+   --------------------------------------------------------------------------
+   这一页不是「首页」，也不是「工作台」。它是**对话开始之前的那一屏**。
+
+   为什么单独做一个页面，而不是在 spec-studio 里弹个面板：
+   spec-studio 一进去就是「三栏 + 已填好的默认参数 + 一堆示例」，
+   用户第一眼看到的是**别人调好的结果**，不是「我现在要做什么」。
+   而规范推导真正需要的输入只有四项（品牌色、行业、场景、基调），
+   这四项没问清就开始聊，后面每一轮都在补口径 —— 所以把它们前置到这一屏。
+
+   视觉上与 index.html / spec-studio.html 同一套（紫色系、--acc #6a3cd1、
+   卡片 15px 圆角、1px --line 边框），不另起一套皮肤 ——
+   这几个页面是同一个人做的，跳转时不该有「换了个产品」的错觉。
+
+   关键取舍：**不给「高级感」加玻璃和渐变**。
+   同一份工程里，预览页那边已经验证过：玻璃只在「背后有可见内容」的浮层上有用，
+   铺满全屏的背景上用玻璃就是一片脏白。这一页是实底，所以保持实底。
+   ========================================================================== */
+:root{
+  --acc:#6a3cd1; --acc700:#552bb0; --acc500:#7e52df; --acc200:#cfc2f9; --acc50:#f3eefe;
+  --ink:#191721; --ink2:#4c4857; --ink2b:#6e6879; --ink3:#8a8697; --ink4:#aaa4b8;
+  --line:#e7e4ee; --line2:#d7d3e1; --bg:#f9f8fc; --card:#fff;
+  --ok:#16794a; --ok50:#e7f6ee;
+  --warn:#8f5e10; --warn50:#fcf3e2;
+  --bad:#bb2f2c; --bad50:#fdeceb;
+  --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.6;min-height:100vh;
+  display:flex;flex-direction:column;
+}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ============ 顶栏 ============ */
+.top{
+  height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;background:#fff;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.home-btn{
+  width:24px;height:24px;flex:0 0 24px;border-radius:7px;
+  display:grid;place-items:center;color:var(--ink3);
+  border:1px solid var(--line);background:#fff;transition:.15s;
+}
+.home-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--acc50)}
+.mark{
+  width:24px;height:24px;border-radius:7px;flex:0 0 24px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#a06bf5,#d4569b);color:#fff;font-size:11px;font-weight:600;
+}
+.brand b{font-size:13px;font-weight:650;white-space:nowrap}
+.brand .sub{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-r{display:flex;align-items:center;gap:7px}
+.btn{
+  height:29px;padding:0 12px;border-radius:7px;font-size:12px;font-weight:500;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap;
+}
+.btn.ghost{border:1px solid var(--line2);color:var(--ink2);background:#fff}
+.btn.ghost:hover{border-color:var(--ink3);color:var(--ink)}
+.btn.primary{background:var(--acc);color:#fff}
+.btn.primary:hover{background:var(--acc700)}
+.btn.primary:disabled{opacity:.38;cursor:not-allowed}
+.btn.primary:disabled:hover{background:var(--acc)}
+
+/* ============ 未发送提醒条 ============ */
+.notice{
+  display:none;align-items:center;gap:8px;
+  margin:12px auto 0;max-width:760px;width:calc(100% - 32px);
+  padding:8px 12px;border-radius:9px;background:var(--warn50);
+}
+.notice.on{display:flex}
+.notice-ic{
+  width:15px;height:15px;flex:0 0 15px;border-radius:999px;background:var(--warn);
+  display:grid;place-items:center;
+}
+.notice-t{flex:1;min-width:0;font-size:12px;color:var(--warn);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice-a{font-size:12px;font-weight:600;color:var(--warn);white-space:nowrap}
+.notice-x{font-size:13px;color:var(--warn);line-height:1;padding:0 2px;opacity:.7}
+.notice-x:hover{opacity:1}
+
+/* ============ 主体 ============ */
+.main{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  max-width:760px;width:100%;margin:0 auto;
+  padding:36px 16px 150px;   /* 底部留出输入区的空间 */
+}
+
+/* 大标题：这一屏唯一的强层级。
+   字号用 31px 而不是首页的 33px —— 首页是营销，这一屏是任务起点，
+   再大的话会和下面的四项输入抢注意力。 */
+.hero{margin-bottom:26px}
+.hero h1{
+  font-size:31px;font-weight:750;letter-spacing:-.028em;line-height:1.24;
+  margin-bottom:9px;
+}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{font-size:13px;color:var(--ink2);line-height:1.7;max-width:520px}
+
+/* ============ 四项必填：为什么是这四项 ============
+   规范推导真正需要的外部信息只有四个，缺任何一个都只能按行业中位数猜：
+     ① 品牌色 → 决定整条色阶的色相
+     ② 行业   → 决定字号基准、圆角风格、语义色倾向
+     ③ 场景   → 决定栅格列数与密度
+     ④ 基调   → 决定字阶比值与留白
+   所以这四项做成「必须选」的卡片，而不是可选的附加项。
+   选满之后「开始对话」才亮 —— 不让用户在信息不全的情况下进去补口径。 */
+.form{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
+.field{}
+.field-hd{display:flex;align-items:baseline;gap:7px;margin-bottom:7px}
+.field-n{
+  width:16px;height:16px;flex:0 0 16px;border-radius:999px;
+  background:var(--acc50);color:var(--acc);
+  font-size:9.5px;font-weight:700;display:grid;place-items:center;
+  align-self:center;
+}
+.field.on .field-n{background:var(--acc);color:#fff}
+.field-l{font-size:12px;font-weight:650}
+/* 说明紧跟在标签后面，不用 margin-left:auto 推到容器最右。
+   实测过推右的版本：容器 728px、标签 48px，标签右沿到说明左沿隔了 536px，
+   「所属行业」和「决定字号基准」横跨大半屏，视线要跳一次才能建立关联 ——
+   而这行字的作用恰恰是解释左边那个标签。
+
+   但也不能纯靠 gap —— 7px 的间距会让「品牌色决定整条色阶的色相」读成一个词。
+   用一个 1px 的竖分隔划开：说的仍然是紧邻的两件事，但层级分得清。
+
+   颜色用 --ink2b 而不是 --ink4：这行字是「解释标签含义」的正文，
+   用最淡档实测只有 2.28:1（#aaa4b8 落在 #f9f8fc 上），远低于 4.5 ——
+   连解释都读不清，等于没写。--ink2b 在页底/白卡/acc50 三种底上分别是
+   5.07 / 5.36 / 4.71，都过线，又明显浅于标签自己的 --ink，不抢层级。 */
+.field-r{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink2b)}
+.field-r::before{content:"";width:1px;height:9px;background:var(--line2);flex:0 0 1px}
+
+/* 色板：预设 + 取色器 */
+.colors{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sw{
+  width:30px;height:30px;border-radius:9px;position:relative;
+  border:1px solid rgba(0,0,0,.08);transition:.15s;
+}
+.sw:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.13)}
+.sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
+.sw.on::after{
+  content:"";position:absolute;inset:0;border-radius:8px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30'><path d='M8 15.5l4.5 4.5L22 10' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/cover;
+}
+.pick{
+  width:30px;height:30px;border-radius:9px;border:1px dashed var(--line2);
+  display:grid;place-items:center;color:var(--ink3);position:relative;overflow:hidden;
+}
+.pick:hover{border-color:var(--acc);color:var(--acc)}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:none}
+.hex{
+  font-family:var(--mono);font-size:11px;color:var(--ink2);
+  padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--card);width:84px;text-align:center;
+}
+
+/* 分段选项 */
+.segs{display:flex;gap:5px;flex-wrap:wrap}
+.seg{
+  font-size:11.5px;padding:6px 12px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink2);
+  transition:.15s;white-space:nowrap;
+}
+.seg:hover{border-color:var(--acc200);color:var(--ink)}
+.seg.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+
+/* ============ 建议问题 ============
+   空白页最容易被浪费的地方：用户进来看到「问点什么吧」然后不知道问什么。
+   所以给四条**具体的**问题，每条都带一个真实的口径（不是「帮我设计」这种废话）。 */
+.sug-hd{font-size:11.5px;color:var(--ink2b);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.sug-hd::after{content:"";flex:1;height:1px;background:var(--line)}
+.sugs{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.sug{
+  display:flex;align-items:center;gap:8px;max-width:100%;
+  padding:9px 14px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);transition:.16s;text-align:left;
+}
+.sug:hover{border-color:var(--acc200);box-shadow:0 3px 12px rgba(106,60,209,.08);transform:translateY(-1px)}
+.sug svg{flex:0 0 14px;color:var(--ink3)}
+.sug:hover svg{color:var(--acc)}
+.sug span{font-size:12px;color:var(--ink2);line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug:hover span{color:var(--ink)}
+
+/* ============ 底部输入区（贴底） ============ */
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));
+  /* 向上渐隐：让浮在上面的输入区不与正文硬切 */
+  background:linear-gradient(180deg,rgba(249,248,252,0) 0,rgba(249,248,252,.92) 22px,var(--bg) 40px);
+  pointer-events:none;
+}
+.dock-in{max-width:760px;margin:0 auto;pointer-events:auto}
+.composer{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px 9px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line2);
+  box-shadow:0 6px 24px rgba(25,23,33,.09),0 1px 3px rgba(25,23,33,.05);
+  transition:border-color .15s,box-shadow .15s;
+}
+.composer:focus-within{
+  border-color:var(--acc);
+  box-shadow:0 6px 24px rgba(106,60,209,.16),0 0 0 3px var(--acc50);
+}
+.composer .wave{flex:0 0 16px;color:var(--ink3)}
+.composer:focus-within .wave{color:var(--acc)}
+.field-in{
+  flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font-size:13px;color:var(--ink);padding:2px 0;
+}
+/* 占位符用 --ink2b：placeholder 也是要读的字（「描述你要做的界面，或直接提问…」
+   是这一屏唯一的行动指引），2.28:1 太淡。WCAG 不强制要求 placeholder，
+   但一个看不见的提示等于没有提示。 */
+.field-in::placeholder{color:var(--ink2b)}
+.send{
+  width:30px;height:30px;flex:0 0 30px;border-radius:999px;
+  background:var(--acc);color:#fff;display:grid;place-items:center;
+  transition:.15s;
+}
+.send:hover{background:var(--acc700)}
+/* 禁用态的图标可以淡 —— 它本来就不响应，且旁边有灰底说明「还不能点」 */
+.send:disabled{background:var(--line);color:var(--ink4);cursor:default}
+/* 提示条：这行字是「还差哪几项」的唯一告知，必须读得清。
+   选满后它变成主按钮，颜色由 .ready 接管。 */
+.dock-hint{
+  text-align:center;font-size:10.5px;color:var(--ink2b);margin-top:8px;
+}
+.dock-hint b{color:var(--ink);font-weight:600}
+
+/* ============ 窄屏 ============
+   这一屏在 360×640 上的实际矛盾（实测数据）：
+   大标题到四项表单底沿已经到 607px，吸底输入区顶沿在 551px ——
+   首屏一条建议问题都露不出来，而正文下面还压着 428px 内容，用户不知道要滚。
+
+   修法不是压缩表单（四项是这一页的立身之本，不能减），而是：
+     ① 去掉表单下方那个通栏大按钮。它和顶栏按钮、底部输入区三处重复，
+        而且占掉 55px 高度，正好是第一个建议项被推出去的那点距离；
+     ② 提交动作并到吸底区（拇指区），选满后那里的提示条直接变成可点的
+        「开始对话」，不需要滚回去找按钮；
+     ③ 主内容底部补足 padding，让滚到底时最后一项稳稳落在输入区上方。 */
+@media (max-width:560px){
+  .main{padding:24px 16px 168px;justify-content:flex-start}
+  .hero{margin-bottom:20px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:12.5px}
+  .brand .sub{display:none}
+  .top{padding:0 13px}
+  /* 顶栏按钮只留图标形态，文字省掉；它和底部提示条是同一个动作 */
+  .top-r .btn.primary span{display:none}
+  .top-r .btn.primary{padding:0 9px}
+  .notice{margin-top:10px}
+  .sug-hd{margin-top:4px}
+}
+
+/* 极矮屏（≤680 高，如 360×640 的老 Android）：
+   实测四项表单底沿到 569px，而吸底区顶沿在 551px —— 第四项被压 18px。
+   这时不是靠再压字号解决（12px 已经到下限），而是收紧行距与字段间距，
+   把 18px 从空隙里省出来，配色和字号一个都不动。 */
+@media (max-width:560px) and (max-height:680px){
+  .main{padding-top:16px}
+  .hero{margin-bottom:14px}
+  .hero h1{font-size:23px;line-height:1.2;margin-bottom:7px}
+  .hero p{font-size:12px;line-height:1.6}
+  .form{gap:11px;margin-bottom:18px}
+  .field-hd{margin-bottom:5px}
+  .seg{padding:5px 11px}
+  .sw,.pick{width:27px;height:27px}
+}
+
+/* 选满四项后，吸底提示条变成可点的主按钮 —— 拇指就在那里，不用滚回去找 */
+.dock-hint.ready{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:999px;
+  background:var(--acc);color:#fff;font-weight:600;font-size:12px;
+  /* 贴紧输入框：8px 而不是 10px —— 它们是一个组合（说完了就发），
+     隔太远会读成两个独立控件，而实际上点哪个都进同一个地方 */
+  margin:8px auto 0;
+  box-shadow:0 4px 14px rgba(106,60,209,.28);
+  cursor:pointer;transition:.15s;
+}
+.dock-hint.ready:hover{background:var(--acc700)}
+.dock-hint.ready b{color:#fff}
+.dock-center{display:flex;justify-content:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <a class="home-btn" href="index.html" title="回首页">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span class="mark">规</span>
+    <b>规范工作室</b>
+    <span class="sub">新会话</span>
+  </div>
+  <div class="top-r">
+    <a class="btn ghost" href="spec-studio.html">直接进工作台</a>
+    <button class="btn primary" id="goTop" disabled>
+      <span>开始对话</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- 未发送提醒：有草稿时才出现 -->
+<div class="notice" id="notice">
+  <span class="notice-ic">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M4 1.6v3"/><path d="M4 6.4v.05"/></svg>
+  </span>
+  <span class="notice-t" id="noticeT">上次的会话还有没发出去的内容</span>
+  <button class="notice-a" id="noticeKeep">恢复</button>
+  <button class="notice-x" id="noticeX" title="丢弃">✕</button>
+</div>
+
+<div class="main">
+
+  <div class="hero">
+    <h1>从一句描述，<br>到<em>能交给 AI 的规范</em></h1>
+    <p>下面四项填完，规范就已经定了八成。剩下的在对话里改。</p>
+  </div>
+
+  <div class="form">
+
+    <!-- ① 品牌色 -->
+    <div class="field" id="f-color">
+      <div class="field-hd">
+        <span class="field-n">1</span>
+        <span class="field-l">品牌色</span>
+        <span class="field-r">决定整条色阶的色相</span>
+      </div>
+      <div class="colors" id="colors">
+        <button class="sw" data-c="#0E6E86" style="background:#0E6E86" title="青"></button>
+        <button class="sw" data-c="#2563EB" style="background:#2563EB" title="蓝"></button>
+        <button class="sw" data-c="#6A3CD1" style="background:#6A3CD1" title="紫"></button>
+        <button class="sw" data-c="#E4393C" style="background:#E4393C" title="红"></button>
+        <button class="sw" data-c="#F5A623" style="background:#F5A623" title="橙"></button>
+        <button class="sw" data-c="#0F9D58" style="background:#0F9D58" title="绿"></button>
+        <button class="sw" data-c="#1F2733" style="background:#1F2733" title="近黑"></button>
+        <label class="pick" title="自定义">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <input type="color" id="customColor" value="#0E6E86">
+        </label>
+        <input class="hex" id="hexIn" placeholder="#0E6E86" maxlength="7" spellcheck="false">
+      </div>
+    </div>
+
+    <!-- ② 行业 -->
+    <div class="field" id="f-ind">
+      <div class="field-hd">
+        <span class="field-n">2</span>
+        <span class="field-l">所属行业</span>
+        <span class="field-r">决定字号基准与圆角风格</span>
+      </div>
+      <div class="segs" data-group="industry">
+        <button class="seg" data-v="finance">金融财税</button>
+        <button class="seg" data-v="tech">科技 SaaS</button>
+        <button class="seg" data-v="health">医疗健康</button>
+        <button class="seg" data-v="edu">教育培训</button>
+        <button class="seg" data-v="commerce">零售电商</button>
+        <button class="seg" data-v="culture">文化创意</button>
+        <button class="seg" data-v="law">法律咨询</button>
+        <button class="seg" data-v="food">餐饮食品</button>
+        <button class="seg" data-v="maternal">母婴亲子</button>
+        <button class="seg" data-v="fitness">运动健身</button>
+        <button class="seg" data-v="beauty">美妆护肤</button>
+        <button class="seg" data-v="other">通用</button>
+      </div>
+    </div>
+
+    <!-- ③ 场景 -->
+    <div class="field" id="f-scene">
+      <div class="field-hd">
+        <span class="field-n">3</span>
+        <span class="field-l">主要场景</span>
+        <span class="field-r">决定栅格列数与信息密度</span>
+      </div>
+      <div class="segs" data-group="scene">
+        <button class="seg" data-v="dashboard">数据看板</button>
+        <button class="seg" data-v="web">后台管理</button>
+        <button class="seg" data-v="app">移动应用</button>
+        <button class="seg" data-v="landing">官网落地页</button>
+      </div>
+    </div>
+
+    <!-- ④ 基调 -->
+    <div class="field" id="f-tone">
+      <div class="field-hd">
+        <span class="field-n">4</span>
+        <span class="field-l">整体基调</span>
+        <span class="field-r">决定字阶比值与留白</span>
+      </div>
+      <div class="segs" data-group="tone">
+        <button class="seg" data-v="calm">克制专业</button>
+        <button class="seg" data-v="warm">亲和温暖</button>
+        <button class="seg" data-v="sharp">锐利高效</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sug-hd">也可以从这些问题开始</div>
+  <div class="sugs" id="sugs"></div>
+
+</div>
+
+<!-- 底部输入区 -->
+<div class="dock">
+  <div class="dock-in">
+    <div class="composer">
+      <svg class="wave" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M4.6 8.4v3.2M8.2 5.6v8.8M11.8 7.2v5.6M15.4 9v2"/>
+      </svg>
+      <input class="field-in" id="ask" placeholder="描述你要做的界面，或直接提问…" autocomplete="off">
+      <button class="send" id="sendBtn" disabled title="发送">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9M8.5 4l4 4-4 4"/></svg>
+      </button>
+    </div>
+    <div class="dock-center">
+      <div class="dock-hint" id="hint">第 <b>3</b> 项还没选 · 选完就能开始</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+     状态。四项必填，缺一项就不能开始。
+     color 有默认值（品牌色给一个），另外三项必须用户自己点 ——
+     因为「行业」「场景」「基调」是猜不出来的，猜错比空着更糟：
+     空着用户知道要填，猜错了用户以为已经对了。
+     ------------------------------------------------------------------------ */
+  const S = {
+    color:'#0E6E86',
+    industry:'',
+    scene:'',
+    tone:'',
+    draft:''      // 底部输入框里的草稿
+  };
+
+  const $ = id => document.getElementById(id);
+  const LS_KEY = 'specstudio.draft.v1';
+
+  /* 建议问题随四项的完成度变化。
+     这是这一页唯一「活」的部分：一张写死的清单在十二种行业下都是废话，
+     而「金融 + 看板」该问的问题和「餐饮 + 落地页」完全不同。
+
+     键名必须与 _core.SCENES 一一对应（dashboard / web / app / landing），
+     否则跳过去之后场景会静默回落成默认值 —— 而用户看不出回落过。 */
+  const SUG = {
+    finance:{
+      dashboard:['主色在多指标看板里会不会太抢','表格里的状态色怎么配才不刺眼','数值用等宽字体还是比例字体'],
+      web:['后台侧栏用多宽合适','高密度表格的行高定多少','表单校验的提示怎么放'],
+      app:['手机上的数字精度怎么处理','列表密度和留白怎么平衡','深色模式下语义色怎么调'],
+      landing:['落地页主色面积占多少合适','金融产品的字重该多重','信任感靠什么视觉手段建立']
+    },
+    tech:{
+      dashboard:['监控看板的告警色用什么红','日志区用什么字体和行高','密集数字怎么对齐'],
+      web:['控制台的层级怎么分','侧栏和顶栏能不能都要','高密度表单怎么排'],
+      app:['移动端调试界面怎么写清楚','等宽字体在手机上多大合适','深色模式是不是必须做'],
+      landing:['技术产品的首页该多克制','代码块在浅色页上怎么处理','渐变能不能用']
+    },
+    health:{
+      dashboard:['医疗数据看板要避开哪些颜色','红绿之外怎么区分状态','小字号在老年用户下够不够'],
+      web:['病历录入界面的密度','错误提示要多严重','权限差异怎么表达'],
+      app:['患者的阅读门槛怎么降低','字号要不要整体放大','触控区最小多少'],
+      landing:['可信感靠什么建立','大段说明文字怎么排','预约按钮该多显眼']
+    },
+    edu:{
+      dashboard:['学习数据用哪些颜色不焦虑','进度条和完成率怎么区分','儿童界面的对比度'],
+      web:['班级管理的表格密度','批改界面的操作顺序','通知怎么分级'],
+      app:['学生端和教师端要不要两套规范','字号基线定多少','奖励反馈怎么做'],
+      landing:['课程页的主色用多少','插画和文字怎么配','报名入口放哪里']
+    },
+    commerce:{
+      dashboard:['销售看板的颜色怎么不土','涨跌色用什么','GMV 数字怎么突出'],
+      web:['订单后台的信息层级','批量操作的确认','库存预警的颜色'],
+      app:['商品列表的密度','加购按钮放哪里','促销标签怎么不脏'],
+      landing:['促销页的红用多鲜艳','商品图的留白比例','价格的字重和字号']
+    },
+    culture:{
+      dashboard:['内容数据看板怎么不俗','阅读时长用什么颜色','作者和作品怎么区分'],
+      web:['稿件管理的状态色','版本对比怎么做','审核流程的可视化'],
+      app:['阅读界面的行高','夜间模式的对比度','目录怎么不打断阅读'],
+      landing:['大标题能大到多少','正文行宽多少合适','留白比例怎么定']
+    },
+    law:{
+      dashboard:['案件看板要避开什么颜色','时限提醒的紧迫感怎么分级','专业感从哪来'],
+      web:['案卷管理的密度','敏感信息的遮罩','权限层级的表达'],
+      app:['客户端的用词和字号','文书预览的排版','签署流程的步骤提示'],
+      landing:['律所官网该多保守','衬线字体能不能用','大段条款怎么排']
+    },
+    food:{
+      dashboard:['门店数据用什么暖色','翻台率怎么可视化','菜品图的颜色还原'],
+      web:['后厨看板的可读性','出餐队列怎么排','库存预警'],
+      app:['菜单的密度和图片比例','加料的交互怎么排','订单状态的表达'],
+      landing:['食欲感的颜色怎么选','菜品图占多大','订座按钮的位置']
+    },
+    maternal:{
+      dashboard:['宝宝成长数据用什么颜色','月龄阶段的色阶怎么分','曲线图和照片怎么共存'],
+      web:['用户档案的信息密度','敏感信息的遮罩','标签体系怎么可视化'],
+      app:['单手操作区留多大','字号要不要整体放大','夜间喂奶场景的深色模式'],
+      landing:['粉色用多少才不俗气','照片为主的页面怎么排','注册入口放哪里']
+    },
+    fitness:{
+      dashboard:['训练数据的图表怎么不花','心率区间色怎么分','目标和现状怎么对比'],
+      web:['会员管理的表格密度','课程排期的可视化','续费预警的颜色'],
+      app:['训练中的数字要多大字','休息倒计时的表达','打卡反馈怎么做'],
+      landing:['高能感的颜色怎么不刺眼','课程图占多大','报名按钮的位置']
+    },
+    beauty:{
+      dashboard:['销售数据用什么颜色不俗','产品线和单品怎么区分','肤色试色怎么还原'],
+      web:['SKU 管理的密度','库存和效期预警','多规格的展示'],
+      app:['试色界面的色彩精度','卡片密度和图片比例','加购按钮放哪里'],
+      landing:['柔粉的饱和度顶在哪','产品图的留白比例','价格怎么不廉价']
+    },
+    other:{
+      dashboard:['看板的主色用多少','指标卡之间怎么区分','表格状态色怎么配'],
+      web:['侧栏多宽合适','表单密度怎么定','操作按钮放哪'],
+      app:['手机上的最小字号','触控区多大','底部导航怎么排'],
+      landing:['首屏该放什么','主色面积多大合适','字号跳跃怎么定']
+    }
+  };
+
+  /* ---------------- 渲染建议问题 ---------------- */
+  function renderSugs(){
+    const ind = S.industry || 'other';
+    const sc  = S.scene || 'web';
+    const pool = (SUG[ind] && SUG[ind][sc]) || SUG.other.web;
+    const wrap = $('sugs');
+    const icons = [
+      '<circle cx="8" cy="8" r="5.4" stroke-width="1.4"/>',
+      '<circle cx="8" cy="8" r="5.4" stroke-width="1.4"/><circle cx="8" cy="8" r="2.1" stroke-width="1.4"/>',
+      '<path d="M8 2.8l5.2 8.8H2.8L8 2.8z" stroke-width="1.4" stroke-linejoin="round"/>',
+      '<rect x="3" y="3.6" width="10" height="9" rx="2" stroke-width="1.4"/><path d="M5.4 6.6h5M5.4 9.4h3" stroke-width="1.3" stroke-linecap="round"/>'
+    ];
+    wrap.innerHTML = pool.slice(0,3).map((q,i)=>
+      `<button class="sug" data-q="${q.replace(/"/g,'&quot;')}">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor">${icons[i%4]}</svg>
+        <span>${q}</span>
+      </button>`
+    ).join('');
+  }
+
+  /* ---------------- 校验：四项缺一不可 ---------------- */
+  function filled(){
+    return {color:!!S.color, industry:!!S.industry, scene:!!S.scene, tone:!!S.tone};
+  }
+  function missing(){
+    const f = filled();
+    const order = [['color','品牌色'],['industry','行业'],['scene','场景'],['tone','基调']];
+    return order.filter(([k])=>!f[k]).map(([,n])=>n);
+  }
+
+  function sync(){
+    const f = filled();
+    // 序号变实心：一眼看出还差几项
+    [['f-color','color'],['f-ind','industry'],['f-scene','scene'],['f-tone','tone']]
+      .forEach(([id,k])=>{
+        const el = $(id);
+        if(el) el.classList.toggle('on', !!f[k]);
+      });
+
+    const m = missing();
+    const ok = m.length === 0;
+    $('goTop').disabled = !ok;
+
+    /* 提示条本身就是提交入口（窄屏尤其重要）。
+       它紧贴输入框，拇指就在那儿 —— 用户选完最后一项时，
+       不需要把视线移回页面顶部或滚回去找按钮。 */
+    const hint = $('hint');
+    hint.classList.toggle('ready', ok);
+    if(ok){
+      hint.innerHTML = '四项齐了 · 开始对话';
+      hint.setAttribute('role','button');
+      hint.setAttribute('tabindex','0');
+    }else{
+      hint.innerHTML = '还差 <b>' + m.join(' / ') + '</b>';
+      hint.removeAttribute('role');
+      hint.removeAttribute('tabindex');
+    }
+    // 输入框有内容时发送键才亮 —— 空态挂一个灰键是无效控件
+    $('sendBtn').disabled = !$('ask').value.trim();
+  }
+
+  /* ---------------- 交互绑定 ---------------- */
+
+  // 色板
+  $('colors').addEventListener('click', e=>{
+    const sw = e.target.closest('.sw');
+    if(!sw) return;
+    S.color = sw.dataset.c;
+    document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', x===sw));
+    $('hexIn').value = S.color;
+    $('customColor').value = S.color;
+    sync();
+  });
+
+  // 自定义取色
+  $('customColor').addEventListener('input', e=>{
+    S.color = e.target.value.toUpperCase();
+    $('hexIn').value = S.color;
+    // 取色器给的颜色如果正好等于某个预设，那个预设也高亮
+    let hit = null;
+    document.querySelectorAll('.sw').forEach(x=>{
+      const same = x.dataset.c.toLowerCase() === S.color.toLowerCase();
+      x.classList.toggle('on', same);
+      if(same) hit = x;
+    });
+    sync();
+  });
+
+  // 手输色值：只接受完整 #RRGGBB
+  $('hexIn').addEventListener('input', e=>{
+    let v = e.target.value.trim().toUpperCase();
+    if(!v.startsWith('#')) v = '#' + v;
+    if(/^#[0-9A-F]{6}$/.test(v)){
+      S.color = v;
+      $('customColor').value = v;
+      document.querySelectorAll('.sw').forEach(x=>{
+        x.classList.toggle('on', x.dataset.c.toUpperCase() === v);
+      });
+      sync();
+    }
+  });
+
+  // 分段组
+  document.querySelectorAll('.segs').forEach(g=>{
+    g.addEventListener('click', e=>{
+      const b = e.target.closest('.seg');
+      if(!b) return;
+      const key = g.dataset.group;
+      S[key] = b.dataset.v;
+      g.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on', x===b));
+      if(key==='industry' || key==='scene') renderSugs();
+      sync();
+    });
+  });
+
+  // 建议问题 → 直接进输入框，不自动发送。
+  // 自动发的话用户连改一个字的余地都没有，而这些问题每条都值得改一下再用。
+  $('sugs').addEventListener('click', e=>{
+    const b = e.target.closest('.sug');
+    if(!b) return;
+    $('ask').value = b.dataset.q;
+    sync();
+    $('ask').focus();
+  });
+
+  $('ask').addEventListener('input', sync);
+  $('ask').addEventListener('keydown', e=>{
+    if(e.key === 'Enter' && !e.isComposing){   // 中文输入法组合中不算回车
+      e.preventDefault();
+      go();
+    }
+  });
+
+  /* ---------------- 带着四项参数进工作台 ----------------
+     传参方式用 URL query，不用 sessionStorage 传结构化数据：
+     query 可分享、可刷新、可以在控制台手改试参数，
+     而 sessionStorage 是黑盒 —— 出问题时用户没法自查。
+     工作台那边读不到参数就退回默认值，所以这一页不传也不会坏。 */
+  function go(){
+    const m = missing();
+    if(m.length){
+      // 缺项时不死锁，只把焦点送到缺的第一个
+      const map = {color:'f-color', industry:'f-ind', scene:'f-scene', tone:'f-tone'};
+      const first = {color:'color',industry:'industry',scene:'scene',tone:'tone'};
+      const key = Object.keys(first).find(k=>first[k]===m[0]);
+      const el = $(map[key]);
+      if(el){
+        el.scrollIntoView({block:'center',behavior:'smooth'});
+        el.animate(
+          [{transform:'translateX(0)'},{transform:'translateX(-4px)'},
+           {transform:'translateX(4px)'},{transform:'translateX(0)'}],
+          {duration:280, easing:'ease-in-out'}
+        );
+      }
+      return;
+    }
+    const q = new URLSearchParams({
+      brand: S.color,
+      industry: S.industry,
+      scene: S.scene,
+      tone: S.tone
+    });
+    const text = $('ask').value.trim();
+    if(text) q.set('ask', text);
+    // 草稿已经带过去了，清掉，免得下次进来又弹「有未发送内容」
+    clearDraft();
+    location.href = 'spec-studio.html?' + q.toString();
+  }
+
+  $('goTop').addEventListener('click', go);
+  $('sendBtn').addEventListener('click', go);
+
+  // 提示条在选满后可点，且支持键盘 —— 它现在承担了主提交入口的职责
+  $('hint').addEventListener('click', ()=>{ if($('hint').classList.contains('ready')) go(); });
+  $('hint').addEventListener('keydown', e=>{
+    if((e.key==='Enter'||e.key===' ') && $('hint').classList.contains('ready')){
+      e.preventDefault(); go();
+    }
+  });
+
+  /* ---------------- 草稿：防丢 ----------------
+     这一页的输入框可以打字但不发送就跳走（点顶栏、点建议、关标签页），
+     草稿必须留下，否则用户打了三行字点一下「直接进工作台」就全没了。
+     存 localStorage 而不是内存：关掉页面也得留着。 */
+  function saveDraft(){
+    const t = $('ask').value;
+    if(!t.trim()){ clearDraft(); return; }
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        text:t, at:Date.now(),
+        s:{color:S.color, industry:S.industry, scene:S.scene, tone:S.tone}
+      }));
+    }catch(e){}
+  }
+  function clearDraft(){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    $('notice').classList.remove('on');
+  }
+  function loadDraft(){
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){}
+    if(!d || !d.text) return;
+
+    // 超过 7 天的草稿不再提示 —— 那时候用户早就忘了自己写过什么
+    if(Date.now() - (d.at||0) > 7*864e5){ clearDraft(); return; }
+
+    $('notice').classList.add('on');
+    const t = d.text.length > 18 ? d.text.slice(0,18)+'…' : d.text;
+    $('noticeT').textContent = '未发送：' + t;
+
+    $('noticeKeep').onclick = ()=>{
+      $('ask').value = d.text;
+      if(d.s){
+        if(d.s.color) S.color = d.s.color;
+        S.industry = d.s.industry || '';
+        S.scene = d.s.scene || '';
+        S.tone = d.s.tone || '';
+        // 回填 UI
+        document.querySelectorAll('.sw').forEach(x=>{
+          const same = x.dataset.c.toUpperCase() === S.color.toUpperCase();
+          x.classList.toggle('on', same);
+        });
+        $('hexIn').value = S.color;
+        $('customColor').value = S.color;
+        document.querySelectorAll('.segs').forEach(g=>{
+          const k = g.dataset.group;
+          g.querySelectorAll('.seg').forEach(x=>{
+            x.classList.toggle('on', x.dataset.v === S[k]);
+          });
+        });
+        if(S.industry || S.scene) renderSugs();
+      }
+      $('notice').classList.remove('on');
+      sync();
+      $('ask').focus();
+    };
+    $('noticeX').onclick = ()=>{ clearDraft(); $('ask').value=''; sync(); };
+  }
+
+  // 关闭 / 刷新时保存；跳转前也保存
+  window.addEventListener('beforeunload', saveDraft);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) saveDraft(); });
+
+  /* ---------------- 初始化 ---------------- */
+  // 默认色：预设的第一个，视觉上先站稳一格
+  document.querySelector('.sw').classList.add('on');
+  $('hexIn').value = S.color;
+  renderSugs();
+  loadDraft();
+  sync();
+})();
+</script>
+</body>
+</html>

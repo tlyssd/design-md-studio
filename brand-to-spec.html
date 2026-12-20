@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%278%27%20fill%3D%27%236A3CD1%27%2F%3E%3Cpath%20d%3D%27M11%209v14M21%209v14M11%2016h10%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E">
+<title>品牌方案 → 设计规范</title>
+<style>
+  :root{
+    --ink:#191721; --ink2:#4c4857; --ink3:#8a8697;
+    --line:#e7e4ee; --line2:#d7d3e1;
+    --bg:#f9f8fc; --card:#fff;
+    --acc:#6a3cd1; --acc50:#f3eefe; --acc200:#cfc2f9;
+    --ok:#16794a; --ok50:#e7f6ee;
+    --warn:#8f5e10; --warn50:#fcf3e2;
+    --bad:#bb2f2c; --bad50:#fdeceb;
+    --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--ink);
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+    height:100vh;display:flex;flex-direction:column;overflow:hidden;
+  }
+  button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit;font-size:inherit}
+
+  .topbar{
+    height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:10;
+  }
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .mark{width:25px;height:25px;border-radius:8px;flex:0 0 25px;display:grid;place-items:center;
+    background:linearguard;background:linear-gradient(135deg,#a06bf5,#d4569b);color:#fff;font-size:11.5px;font-weight:600}
+  .brand b{font-size:13.5px;font-weight:650;white-space:nowrap}
+  .brand .sep{color:var(--line2);font-size:13px}
+  .brand .sub{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-r{display:flex;align-items:center;gap:8px}
+  .chip{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--acc50);color:var(--acc);
+    font-weight:600;transition:.2s;white-space:nowrap}
+  .chip.done{background:var(--ok50);color:var(--ok)}
+  .btn{height:31px;padding:0 13px;border-radius:8px;font-size:12.5px;font-weight:500;
+    display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+  .btn.ghost{border:1px solid var(--line2);color:var(--ink2);background:#fff}
+  .btn.ghost:hover{border-color:var(--ink3);color:var(--ink)}
+  .btn.primary{background:var(--acc);color:#fff}
+  .btn.primary:hover{background:#5a2fb8}
+
+  .shell{flex:1;display:flex;min-height:0}
+
+  /* ============ 左：品牌输入 ============ */
+  .in{
+    width:364px;flex:0 0 364px;background:#fff;border-right:1px solid var(--line);
+    overflow-y:auto;padding:18px 18px 40px;
+  }
+  .in::-webkit-scrollbar{width:7px}
+  .in::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px;border:2px solid #fff}
+
+  .st{margin-bottom:24px}
+  .st-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .st-n{width:18px;height:18px;flex:0 0 18px;border-radius:6px;background:var(--acc50);color:var(--acc);
+    font-size:10px;font-weight:700;display:grid;place-items:center;font-family:var(--mono)}
+  .st-t{font-size:12.5px;font-weight:650}
+  .st-d{font-size:11.5px;color:var(--ink3);margin:0 0 11px 26px;line-height:1.5}
+
+  textarea{
+    width:100%;min-height:104px;resize:vertical;border:1px solid var(--line2);border-radius:9px;
+    padding:9px 11px;font-size:12.5px;line-height:1.7;color:var(--ink);background:#fff;
+    outline:none;transition:.15s;
+  }
+  textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc50)}
+  textarea::placeholder{color:#b6b2c2}
+
+  .mini-row{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .mini-b{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);
+    color:var(--ink3);background:#fff;transition:.15s}
+  .mini-b:hover{border-color:var(--acc);color:var(--acc);background:var(--acc50)}
+
+  .kws{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;min-height:22px}
+  .kw{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--acc50);color:var(--acc);
+    font-weight:500;display:inline-flex;align-items:center;gap:4px}
+  .kw.off{background:#f1eff5;color:#a09bac;text-decoration:line-through}
+  .kw-x{font-size:12px;opacity:.6;cursor:pointer;line-height:1}
+  .kw-x:hover{opacity:1}
+  .kw-none{font-size:11px;color:#b6b2c2;font-style:italic}
+
+  .color-row{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .sw{width:38px;height:38px;flex:0 0 38px;border-radius:9px;border:1px solid var(--line2);
+    position:relative;overflow:hidden;cursor:pointer;
+    background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+  .sw input{position:absolute;inset:-8px;width:200%;height:200%;opacity:0;cursor:pointer;border:none;padding:0}
+  .hex{flex:1;height:38px;border-radius:9px;border:1px solid var(--line2);padding:0 10px;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;color:var(--ink);
+    background:#fff;outline:none;text-transform:uppercase}
+  .hex:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc50)}
+  .auto-tog{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11.5px;color:var(--ink2)}
+  .auto-tog input{width:13px;height:13px;accent-color:var(--acc);cursor:pointer}
+
+  .ax{margin-bottom:15px}
+  .ax-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+  .ax-t{font-size:12px;font-weight:600}
+  .ax-v{font-size:10.5px;font-family:var(--mono);color:var(--acc);font-weight:600}
+  .ax-l{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);margin-top:1px}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:var(--line2);
+    outline:none;margin:6px 0 2px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;
+    border:2px solid var(--acc);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.13);
+  }
+
+  select{width:100%;height:36px;border-radius:9px;border:1px solid var(--line2);padding:0 9px;
+    font-size:12.5px;color:var(--ink);background:#fff;outline:none;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8697' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center}
+  select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc50)}
+
+  .scenes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+  .sc{font-size:11.5px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;text-align:left;transition:.15s;color:var(--ink2);line-height:1.35}
+  .sc:hover{border-color:var(--line2)}
+  .sc.on{border-color:var(--acc);background:var(--acc50);color:var(--acc);font-weight:600}
+
+  /* ============ 右：产出 ============ */
+  .out{flex:1;min-width:0;display:flex;flex-direction:column}
+  .out-head{padding:16px 22px 0;flex:0 0 auto}
+  .oh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+  .oh-t{font-size:19px;font-weight:650;letter-spacing:-.015em;margin-bottom:2px;line-height:1.3}
+  .oh-d{font-size:12.5px;color:var(--ink2);max-width:560px}
+  .oh-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+  .tg{font-size:10.5px;padding:2px 8px;border-radius:5px;background:#fff;border:1px solid var(--line);
+    color:var(--ink2);font-weight:500}
+  .tg.acc{background:var(--acc50);border-color:var(--acc200);color:var(--acc)}
+
+  .rat{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:12px;overflow:hidden}
+  .rat-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+    cursor:pointer;user-select:none;transition:.15s}
+  .rat-h:hover{background:#fcfbff}
+  .rat-ht{font-size:12px;font-weight:650;display:flex;align-items:center;gap:7px}
+  .rat-ht i{width:15px;height:15px;border-radius:50%;background:var(--acc);color:#fff;
+    font-size:9.5px;font-weight:700;display:grid;place-items:center;font-style:normal}
+  .rat-c{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px}
+  .rat-c svg{transition:.2s}
+  .rat.collapsed .rat-c svg{transform:rotate(-90deg)}
+  .rat-body{padding:0 14px 13px;border-top:1px solid var(--line);display:grid;gap:0}
+  .rat.collapsed .rat-body{display:none}
+  .ri{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed #f0eef5;font-size:12px;line-height:1.6}
+  .ri:last-child{border-bottom:none}
+  .ri-k{flex:0 0 66px;color:var(--ink3);font-size:11px;font-weight:600;padding-top:1px}
+  .ri-v{flex:1;color:var(--ink2)}
+  .ri-v b{color:var(--ink);font-weight:650}
+  .ri-v code{font-family:var(--mono);font-size:11px;background:var(--acc50);color:#552bb0;
+    padding:1px 4px;border-radius:3px}
+
+  .tabs{display:flex;gap:1px;padding:0 22px;border-bottom:1px solid var(--line);
+    overflow-x:auto;scrollbar-width:none;flex:0 0 auto;background:var(--bg)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{height:38px;padding:0 11px;font-size:12.5px;color:var(--ink3);position:relative;
+    white-space:nowrap;transition:.15s;font-weight:500;flex:0 0 auto}
+  .tab:hover{color:var(--ink2)}
+  .tab.on{color:var(--acc);font-weight:650}
+  .tab.on::after{content:"";position:absolute;left:7px;right:7px;bottom:-1px;height:2px;
+    background:var(--acc);border-radius:2px 2px 0 0}
+
+  .panels{flex:1;overflow-y:auto;padding:18px 22px 60px}
+  .panels::-webkit-scrollbar{width:9px}
+  .panels::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:3px solid var(--bg)}
+  .panel{display:none;max-width:1000px}
+  .panel.on{display:block}
+
+  .sec{margin-bottom:22px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+  .sec-t{font-size:12.5px;font-weight:650}
+  .sec-t span{font-weight:400;color:var(--ink3);font-size:11px;margin-left:6px}
+  .sec-n{font-size:11px;color:var(--ink3)}
+
+  .ramp{display:grid;grid-template-columns:repeat(11,1fr);border-radius:10px;overflow:hidden;
+    border:1px solid var(--line)}
+  .ri2{height:66px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 5px;transition:.15s}
+  .ri2:hover{flex:1.3}
+  .rn{font-size:9.5px;font-weight:700;font-family:var(--mono);opacity:.85}
+  .rh{font-size:8px;font-family:var(--mono);opacity:.6;letter-spacing:-.03em}
+
+  .ratio-bar{display:flex;border-radius:9px;overflow:hidden;height:44px;border:1px solid var(--line)}
+  .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:10px;font-weight:650;gap:1px;line-height:1.2}
+  .rb span{font-weight:500;opacity:.8;font-size:9px}
+
+  .sem4{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+  .s4{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .s4c{height:34px;display:flex;align-items:center;padding:0 9px;font-size:10px;font-family:var(--mono)}
+  .s4m{padding:5px 9px;border-top:1px solid var(--line)}
+  .s4k{font-size:10px;font-weight:600;color:var(--ink2);font-family:var(--mono)}
+  .s4v{font-size:9px;color:var(--ink3);font-family:var(--mono)}
+
+  .use-grid{display:grid;gap:5px}
+  .use{display:flex;align-items:center;gap:9px;font-size:11.5px;padding:5px 0}
+  .use-d{width:15px;height:15px;border-radius:4px;flex:0 0 15px;border:1px solid rgba(0,0,0,.1)}
+  .use-k{flex:0 0 96px;color:var(--ink3);font-family:var(--mono);font-size:10.5px}
+  .use-v{color:var(--ink2)}
+
+  .tr{display:flex;align-items:baseline;gap:13px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .tr:last-child{border-bottom:none}
+  .tr-m{flex:0 0 146px;font-family:var(--mono);font-size:10px;color:var(--ink3);line-height:1.65}
+  .tr-m b{color:var(--ink);font-weight:650;font-size:10px}
+  .tr-s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+
+  .sp{display:flex;align-items:center;gap:10px;margin-bottom:4px;font-size:10.5px}
+  .sp-n{width:42px;flex:0 0 42px;font-family:var(--mono);color:var(--ink3)}
+  .sp-b{height:12px;border-radius:3px;opacity:.85}
+  .sp-v{font-family:var(--mono);color:var(--ink2);font-size:10px}
+
+  .grid12{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;padding:11px;
+    background:#fff;border:1px solid var(--line);border-radius:10px}
+  .g12{height:34px;border-radius:4px;background:var(--acc50);border:1px solid var(--acc200)}
+
+  .rg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:9px}
+  .rg{border:1px solid var(--line);border-radius:8px;padding:12px 8px;text-align:center;background:#fff}
+  .rg-b{height:34px;margin-bottom:7px;background:var(--acc50);border:1.5px solid var(--acc)}
+  .rg-n{font-size:10px;font-family:var(--mono);color:var(--ink2)}
+  .rg-v{font-size:9px;font-family:var(--mono);color:var(--ink3)}
+  .sh-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+  .sh{background:#fff;border:1px solid var(--line);border-radius:9px;height:58px;
+    display:flex;align-items:flex-end;padding:7px 9px;font-size:9.5px;font-family:var(--mono);color:var(--ink3)}
+
+  .mo-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px}
+  .mo{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px}
+  .mo-t{font-size:11.5px;font-weight:650;margin-bottom:2px;display:flex;justify-content:space-between}
+  .mo-t em{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--acc);font-style:normal}
+  .mo-d{font-size:10.5px;color:var(--ink3);line-height:1.5;margin-top:3px}
+  .curve{width:100%;height:38px;margin:5px 0 2px}
+
+  .cw{background:#fff;border:1px solid var(--line);border-radius:11px;padding:18px;margin-bottom:11px}
+  .cw-h{font-size:10.5px;color:var(--ink3);font-family:var(--mono);margin-bottom:12px;letter-spacing:.05em}
+  .row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+
+  .chk{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .chk-h{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line)}
+  .chk-t{font-size:12px;font-weight:650}
+  .chk-s{font-size:11px;font-family:var(--mono);color:var(--ink3)}
+  .chk-s b{color:var(--ink);font-size:13px}
+  .ci{display:flex;gap:9px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:11.5px}
+  .ci:last-child{border-bottom:none}
+  .ci-i{width:15px;height:15px;border-radius:50%;flex:0 0 15px;display:grid;place-items:center;
+    font-size:9.5px;font-weight:700;color:#fff;margin-top:1px}
+  .ci-i.ok{background:var(--ok)}
+  .ci-i.warn{background:var(--warn)}
+  .ci-i.bad{background:var(--bad)}
+  .ci-t{font-weight:600;margin-bottom:1px}
+  .ci-d{color:var(--ink3);font-size:11px;line-height:1.5}
+
+  .dont{background:var(--bad50);border:1px solid #f6cfce;border-radius:10px;padding:13px 15px}
+  .dont-t{font-size:11.5px;font-weight:650;color:var(--bad);margin-bottom:6px}
+  .dont ul{margin:0;padding-left:16px;font-size:11.5px;color:#7d2724;line-height:1.7}
+
+  .ex-h{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+  .ex-t{padding:4px 11px;border-radius:6px;font-size:11px;color:var(--ink2);
+    border:1px solid var(--line2);background:#fff;font-weight:500;transition:.15s}
+  .ex-t:hover{border-color:var(--ink3)}
+  .ex-t.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ex-w{position:relative}
+  pre{background:#181622;color:#e3dff0;border-radius:10px;padding:15px 17px;
+    font-family:var(--mono);font-size:11px;line-height:1.72;overflow:auto;max-height:430px}
+  pre::-webkit-scrollbar{width:8px;height:8px}
+  pre::-webkit-scrollbar-thumb{background:#3b3750;border-radius:4px}
+  .ex-a{position:absolute;top:9px;right:9px;display:flex;gap:5px}
+  .ex-b{height:24px;padding:0 9px;border-radius:5px;font-size:10.5px;font-weight:500;
+    background:rgba(255,255,255,.11);color:#d3cee2;transition:.15s}
+  .ex-b:hover{background:rgba(255,255,255,.2);color:#fff}
+
+  @media(max-width:1000px){
+    body{height:auto;overflow:auto}
+    .shell{flex-direction:column}
+    .in{width:100%;flex:none;border-right:none;border-bottom:1px solid var(--line)}
+    .panels{overflow:visible}
+    .ramp{grid-template-columns:repeat(6,1fr)}
+    .ri2:hover{flex:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">A</span>
+    <b id="topName">品牌方案</b>
+    <span class="sep">→</span>
+    <span class="sub">设计规范</span>
+  </div>
+  <div class="top-r">
+    <span class="chip" id="status">读品牌素材中</span>
+    <button class="btn ghost" id="demoBtn">填个示例</button>
+    <button class="btn primary" id="goExport">导出规范</button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <aside class="in">
+
+    <div class="st">
+      <div class="st-h"><span class="st-n">1</span><span class="st-t">品牌素材</span></div>
+      <p class="st-d">把品牌手册、定位描述、提案文字粘进来，越具体越准</p>
+      <textarea id="brief" placeholder="例如：我们是一个面向中小企业的智能财税平台，主打「让记账不再痛苦」。品牌希望传达专业、可靠、但不古板。目标用户是 30-45 岁的会计和老板……"></textarea>
+      <div class="mini-row" id="sampleBtns"></div>
+      <div class="kws" id="kws"></div>
+    </div>
+
+    <div class="st">
+      <div class="st-h"><span class="st-n">2</span><span class="st-t">品牌主色</span></div>
+      <p class="st-d">有就填，没有就留空让它推导</p>
+      <div class="auto-tog">
+        <input type="checkbox" id="autoColor" checked>
+        <label for="autoColor" style="cursor:pointer">自动推导品牌色</label>
+      </div>
+      <div class="color-row" id="colorRow" style="opacity:.45;pointer-events:none">
+        <div class="sw"><input type="color" id="colorInput" value="#6A3CD1"></div>
+        <input type="text" class="hex" id="hexInput" value="#6A3CD1" maxlength="7" spellcheck="false">
+      </div>
+      <div class="mini-row">
+        <button class="mini-b" id="pickImg">从 logo / 图片提取</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+
+    <div class="st">
+      <div class="st-h"><span class="st-n">3</span><span class="st-t">品牌调性</span></div>
+      <p class="st-d">三个轴决定色阶跨度、圆角与投影力度</p>
+
+      <div class="ax">
+        <div class="ax-h"><span class="ax-t">冷 ⇄ 暖</span><span class="ax-v" id="vWarm">0.00</span></div>
+        <input type="range" id="axWarm" min="-100" max="100" value="0">
+        <div class="ax-l"><span>理性 疏离</span><span>亲切 温暖</span></div>
+      </div>
+
+      <div class="ax">
+        <div class="ax-h"><span class="ax-t">克制 ⇄ 张扬</span><span class="ax-v" id="vEnergy">0.00</span></div>
+        <input type="range" id="axEnergy" min="-100" max="100" value="0">
+        <div class="ax-l"><span>沉稳 低调</span><span>活力 大胆</span></div>
+      </div>
+
+      <div class="ax">
+        <div class="ax-h"><span class="ax-t">朴素 ⇄ 精致</span><span class="ax-v" id="vRefine">0.00</span></div>
+        <input type="range" id="axRefine" min="-100" max="100" value="0">
+        <div class="ax-l"><span>务实 直白</span><span>讲究 细腻</span></div>
+      </div>
+    </div>
+
+    <div class="st">
+      <div class="st-h"><span class="st-n">4</span><span class="st-t">行业与场景</span></div>
+      <p class="st-d">行业决定配色惯例，场景决定尺寸与密度</p>
+      <select id="industry"></select>
+      <div class="scenes" id="scenes" style="margin-top:8px"></div>
+    </div>
+
+  </aside>
+
+  <main class="out">
+    <div class="out-head">
+      <div class="oh-top">
+        <div style="min-width:0">
+          <div class="oh-t" id="outTitle">—</div>
+          <div class="oh-d" id="outDesc"></div>
+          <div class="oh-tags" id="outTags"></div>
+        </div>
+      </div>
+      <div class="rat" id="rat">
+        <div class="rat-h" id="ratHead">
+          <div class="rat-ht"><i>?</i>推导说明 · 为什么是这个结果</div>
+          <div class="rat-c">展开/收起
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="rat-body" id="ratBody"></div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-p="color">色彩</button>
+        <button class="tab" data-p="type">字体</button>
+        <button class="tab" data-p="layout">栅格与间距</button>
+        <button class="tab" data-p="motion">圆角 投影 动效</button>
+        <button class="tab" data-p="comp">组件预览</button>
+        <button class="tab" data-p="a11y">无障碍</button>
+        <button class="tab" data-p="export">导出</button>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel on" id="p-color">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">品牌色阶 <span>50 → 950</span></div>
+            <div class="sec-n" id="rampN"></div></div>
+          <div class="ramp" id="rampBrand"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">中性色阶 <span>继承品牌色相</span></div></div>
+          <div class="ramp" id="rampNeutral"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">语义色 <span>开发只该用这一层</span></div></div>
+          <div class="sem4" id="semGrid"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">色彩配比 <span>60-30-10 原则</span></div></div>
+          <div class="ratio-bar" id="ratioBar"></div>
+          <div class="use-grid" id="useGrid" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-type">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">字阶表 <span id="typeN"></span></div></div>
+          <div id="typeList"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">排版规则</div></div>
+          <div id="typeRules"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-layout">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">栅格 <span id="gridN"></span></div></div>
+          <div class="grid12" id="gridViz"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">间距 <span>4px 基准</span></div></div>
+          <div id="spList"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-motion">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">圆角</div></div>
+          <div class="rg-g" id="rgGrid"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">投影</div></div>
+          <div class="sh-g" id="shGrid"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">动效 <span id="moN"></span></div></div>
+          <div class="mo-g" id="moGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-comp">
+        <div class="cw"><div class="cw-h">按钮 / BUTTON</div><div class="row" id="demoButtons"></div></div>
+        <div class="cw"><div class="cw-h">表单 / INPUT</div><div style="max-width:370px" id="demoInputs"></div></div>
+        <div class="cw"><div class="cw-h">卡片 / CARD</div><div style="max-width:330px" id="demoCard"></div></div>
+        <div class="cw"><div class="cw-h">标签 / BADGE</div><div class="row" id="demoBadges"></div></div>
+        <div class="cw"><div class="cw-h">提示 / ALERT</div><div style="display:flex;flex-direction:column;gap:8px" id="demoAlerts"></div></div>
+      </div>
+
+      <div class="panel" id="p-a11y">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">对比度检查 <span>WCAG AA</span></div></div>
+          <div class="chk">
+            <div class="chk-h"><div class="chk-t">检查项</div>
+              <div class="chk-s"><b id="chkPass">0</b> / <span id="chkTotal">0</span> 通过</div></div>
+            <div id="chkList"></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">这套规范不要做什么</div></div>
+          <div class="dont"><div class="dont-t">常见误用</div><ul id="dontList"></ul></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-export">
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">产物 <span>六份，一次生成</span></div></div>
+          <div class="ex-h" id="exHead"></div>
+          <div class="ex-w">
+            <div class="ex-a"><button class="ex-b" id="copyBtn">复制</button><button class="ex-b" id="dlBtn">下载</button></div>
+            <pre id="exCode"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   A. 颜色空间：sRGB ⇄ OKLCH
+   ============================================================ */
+const s2l=c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+const l2s=c=>c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055;
+
+function hexToRgb(h){
+  h=(h||'').replace('#','').trim();
+  if(h.length===3)h=h.split('').map(x=>x+x).join('');
+  if(!/^[0-9a-fA-F]{6}$/.test(h))return null;
+  return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+}
+function rgbToHex(rgb){
+  return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function rgbToOklch(r,g,b){
+  const lr=s2l(r/255),lg=s2l(g/255),lb=s2l(b/255);
+  const l=0.4122214708*lr+0.5363325363*lg+0.0514459929*lb;
+  const m=0.2119034982*lr+0.6806995451*lg+0.1073969566*lb;
+  const s=0.0883024619*lr+0.2817188376*lg+0.6299787005*lb;
+  const l_=Math.cbrt(l),m_=Math.cbrt(m),s_=Math.cbrt(s);
+  const L=0.2104542553*l_+0.7936177850*m_-0.0040720468*s_;
+  const A=1.9779984951*l_-2.4285922050*m_+0.4505937099*s_;
+  const B=0.0259040371*l_+0.7827717662*m_-0.8086757660*s_;
+  let H=Math.atan2(B,A)*180/Math.PI;
+  if(H<0)H+=360;
+  return {L,C:Math.sqrt(A*A+B*B),H};
+}
+function oklchToRgb(L,C,H){
+  const hr=H*Math.PI/180,A=C*Math.cos(hr),B=C*Math.sin(hr);
+  const l_=L+0.3963377774*A+0.2158037573*B;
+  const m_=L-0.1055613458*A-0.0638541728*B;
+  const s_=L-0.0894841775*A-1.2914855480*B;
+  const l=l_**3,m=m_**3,s=s_**3;
+  return [
+    l2s(4.0767416621*l-3.3077115913*m+0.2309699292*s)*255,
+    l2s(-1.2684380046*l+2.6097574011*m-0.3413193965*s)*255,
+    l2s(-0.0041960863*l-0.7034186147*m+1.7076147010*s)*255
+  ];
+}
+function oklchToHex(L,C,H){
+  L=Math.max(0,Math.min(1,L));
+  const inG=v=>v.every(x=>x>=-0.6&&x<=255.6);
+  let rgb=oklchToRgb(L,C,H);
+  if(inG(rgb))return rgbToHex(rgb);
+  let lo=0,hi=C,best=oklchToRgb(L,0,H);
+  for(let i=0;i<20;i++){
+    const mid=(lo+hi)/2,t=oklchToRgb(L,mid,H);
+    if(inG(t)){lo=mid;best=t;}else hi=mid;
+  }
+  return rgbToHex(best);
+}
+function relLum(hex){
+  const c=hexToRgb(hex)||[0,0,0];
+  const [r,g,b]=c.map(v=>s2l(v/255));
+  return 0.2126*r+0.7152*g+0.0722*b;
+}
+function contrast(a,b){
+  const x=relLum(a),y=relLum(b);
+  return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+}
+function pickOn(bg){
+  return contrast(bg,'#FFFFFF')>=contrast(bg,'#191721')?'#FFFFFF':'#191721';
+}
+
+/* 给定亮度与色相，sRGB 色域内能达到的最大彩度。
+   这一步是色阶质量的分水岭：黄色系的可用彩度远低于蓝紫系，
+   用同一个彩度数值必然导致黄色发橄榄、蓝色发灰。 */
+function maxChroma(L,H){
+  const inG=v=>v.every(x=>x>=-0.5&&x<=255.5);
+  if(!inG(oklchToRgb(L,0,H)))return 0;
+  let lo=0,hi=0.42;
+  for(let i=0;i<22;i++){
+    const mid=(lo+hi)/2;
+    if(inG(oklchToRgb(L,mid,H)))lo=mid;else hi=mid;
+  }
+  return lo;
+}
+
+const STOPS=[50,100,200,300,400,500,600,700,800,900,950];
+const L_STOPS=[0.975,0.948,0.898,0.836,0.762,0.672,0.588,0.505,0.428,0.360,0.295];
+const C_RATIO=[0.09,0.20,0.36,0.55,0.80,1.00,0.96,0.88,0.76,0.64,0.55];
+const ANCHOR=5;
+
+/* ============================================================
+   B. 品牌语义词典
+   这是整个工具的核心：从文字里读出调性。
+   每条都带权重，命中后累加到对应轴上。
+   ============================================================ */
+const LEX = {
+  warm: {
+    // 正值 = 暖 / 亲切 / 感性
+    pos: ['温暖','亲切','亲和','人情','有人情味','柔软','柔和','自然','家庭','关怀','贴心',
+          '陪伴','生活','治愈','舒适','轻松','活泼','友好','亲近','烟火','日常','母婴','童年'],
+    neg: ['理性','专业','严谨','冷静','科技','效率','权威','精密','疏离','高端','未来','极简',
+          '冷静','克制','商务','秩序','系统性','数据','安全','信任','严肃']
+  },
+  energy: {
+    // 正值 = 张扬 / 活力 / 大胆
+    pos: ['活力','年轻','大胆','潮流','个性','有趣','张扬','热烈','激情','突破','运动','张扬',
+          '冲击','鲜明','大胆','前卫','潮流','游戏','娱乐','派对','潮玩','力量'],
+    neg: ['沉稳','低调','稳重','内敛','克制','经典','朴素','安静','沉淀','厚重','务实',
+          '保守','克制','传统','庄严','克制','平和']
+  },
+  refine: {
+    // 正值 = 精致 / 讲究 / 高端
+    pos: ['精致','高端','优雅','细腻','讲究','轻奢','奢华','质感','匠人','匠心','克制美学',
+          '有品','格调','高级','奢','精品','艺术','设计感','曲线','留白'],
+    neg: ['务实','直白','简洁','高效','普惠','平价','实用','朴素','直观','清晰','功能优先',
+          '性价比','快速','简单','够用','接地气']
+  }
+};
+
+/* 每个行业给出 pivotL：该色相下「主色应该落在哪个亮度」。
+   这是色相差异的关键 —— 纯正黄色要 L≈0.84 才鲜艳，
+   而蓝紫在 L≈0.58 就已经饱和。用同一个锚点必然一边发暗一边发灰。 */
+const INDUSTRY = {
+  finance:  {label:'金融 · 财税',   H:228, C:0.135, pivotL:0.575, ratio:1.25, radius:7,  grid:12, dens:1.00, note:'蓝系是金融的信任惯例，色相不宜偏暖'},
+  tech:     {label:'科技 · SaaS',   H:258, C:0.155, pivotL:0.585, ratio:1.25, radius:9,  grid:12, dens:0.95, note:'蓝紫兼顾科技感与识别度'},
+  health:   {label:'医疗 · 健康',   H:172, C:0.115, pivotL:0.640, ratio:1.2,  radius:10, grid:12, dens:0.95, note:'青绿传递洁净与安心'},
+  edu:      {label:'教育 · 培训',   H:206, C:0.135, pivotL:0.610, ratio:1.25, radius:10, grid:12, dens:1.00, note:'蓝色专注、易懂，降低学习焦虑'},
+  commerce: {label:'零售 · 电商',   H:22,  C:0.175, pivotL:0.650, ratio:1.333,radius:12, grid:12, dens:1.05, note:'暖红橙是促销与食欲的通用信号'},
+  culture:  {label:'文化 · 创意',   H:288, C:0.145, pivotL:0.575, ratio:1.333,radius:14, grid:12, dens:1.00, note:'紫色适合表达独特与审美主张'},
+  law:      {label:'法律 · 咨询',   H:216, C:0.105, pivotL:0.530, ratio:1.2,  radius:5,  grid:12, dens:0.95, note:'深蓝配小圆角，传达稳重与专业'},
+  food:     {label:'餐饮 · 食品',   H:28,  C:0.165, pivotL:0.660, ratio:1.25, radius:12, grid:12, dens:1.00, note:'暖色系直接影响食欲判断'},
+  maternal: {label:'母婴 · 亲子',   H:350, C:0.115, pivotL:0.680, ratio:1.28, radius:15, grid:12, dens:1.05, note:'粉调偏暖传递温柔，圆角要够大才显得无攻击性'},
+  fitness:  {label:'运动 · 健身',   H:32,  C:0.190, pivotL:0.665, ratio:1.35, radius:11, grid:12, dens:1.05, note:'橙红高能配色，配合大字号与强对比'},
+  other:    {label:'通用 / 未指定', H:250, C:0.140, pivotL:0.600, ratio:1.25, radius:9,  grid:12, dens:1.00, note:'未指定行业时用中性蓝紫，兼容性最好'}
+};
+
+const SCENES = {
+  web:      {label:'Web 后台',  base:14, dens:0.9,  grid:12},
+  app:      {label:'移动 App',  base:15, dens:0.95, grid:4},
+  landing:  {label:'官网落地页', base:16, dens:1.15, grid:12},
+  dashboard:{label:'数据看板',  base:13, dens:0.85, grid:12}
+};
+
+/* ============================================================
+   C. 从文本推导调性
+   ============================================================ */
+function analyzeText(text){
+  const t=(text||'').toLowerCase();
+  const hits={warm:[],energy:[],refine:[]};
+
+  for(const [axis,dict] of Object.entries(LEX)){
+    dict.pos.forEach(w=>{ if(t.includes(w)) hits[axis].push({w,dir:1}); });
+    dict.neg.forEach(w=>{ if(t.includes(w)) hits[axis].push({w,dir:-1}); });
+  }
+
+  // 行业识别
+  let industry='other',bestScore=0;
+  const indWords={
+    finance:['财税','记账','会计','金融','银行','保险','投资','理财','发票','报税','审计','支付','证券','基金'],
+    tech:['saas','平台','系统','api','开发','开发者','技术','云','数据','智能','ai','软件','工具','协作','工程师','代码','部署'],
+    health:['医疗','健康','医院','诊疗','药','患者','康复','诊所','体检','口腔','护理','中医','保健'],
+    edu:['教育','培训','课程','学习','考试','学员','教学','知识','校园','网课','题库'],
+    commerce:['电商','零售','商城','购物','订单','商品','促销','店铺','消费','带货','直播卖'],
+    culture:['文化','创意','艺术','展览','媒体','杂志','出版','剧场','博物','设计工作室'],
+    law:['法律','律师','咨询','合规','合同','诉讼','顾问','事务所'],
+    food:['餐饮','食品','餐厅','咖啡','烘焙','外卖','菜','厨房','酒'],
+    maternal:['母婴','婴儿','宝宝','育儿','奶粉','尿裤','孕','亲子','儿童','孩子','妈妈','宝妈'],
+    fitness:['健身','运动','训练','瑜伽','跑步','增肌','减脂','身材','体能','球','教练']
+  };
+  for(const [k,words] of Object.entries(indWords)){
+    const n=words.filter(w=>t.includes(w)).length;
+    if(n>bestScore){bestScore=n;industry=k;}
+  }
+
+  // 关键词密度归一化到 -1..1
+  const norm=arr=>{
+    const s=arr.reduce((a,b)=>a+b.dir,0);
+    return Math.max(-1,Math.min(1,s/2.2));
+  };
+
+  return {
+    warm:norm(hits.warm),
+    energy:norm(hits.energy),
+    refine:norm(hits.refine),
+    hits,industry,
+    wordCount:(text||'').trim().length
+  };
+}
+
+/* ============================================================
+   D. 推导引擎：轴值 + 行业 → 完整规范
+   每项产出都附带 reason，用于「推导说明」面板
+   ============================================================ */
+function derive(opt){
+  const a=opt.axes, ind=INDUSTRY[opt.industry], sc=SCENES[opt.scene];
+  const reasons=[];
+
+  // ---- 色相 ----
+  let H;
+  if(opt.autoColor){
+    // 行业基础色相 + 冷暖轴偏移（暖 = 向低色相拉，冷 = 向高色相拉）
+    const shift = -a.warm*34;
+    H = ind.H + shift;
+    // 活力高时略微避开"最安全"的区域，往鲜明色相靠
+    H += a.energy*8;
+    H = ((H%360)+360)%360;
+    reasons.push({
+      k:'色相',
+      v:`<b>${Math.round(H)}°</b>　行业基准 ${ind.H}°${shift?` ${shift>0?'+':'−'}${Math.abs(Math.round(shift))}°（冷暖轴）`:'（冷暖轴居中，不偏移）'}`,
+      w:ind.note
+    });
+  } else {
+    H = rgbToOklch(...hexToRgb(opt.brand)).H;
+    reasons.push({k:'色相',v:`<b>${Math.round(H)}°</b>　取自你指定的品牌色`,w:'手动指定色彩时，行业惯例不再参与色相决策'});
+  }
+
+  // ---- 彩度 ----
+  /* 先算出「意图彩度」，再按该色相在 sRGB 色域里的实际上限封顶。
+     黄色系上限只有蓝紫系的六成左右，不封顶就会压成橄榄色。 */
+  const cEnergy=(1+a.energy*0.42);
+  let Cintent=Math.max(ind.C*0.62, ind.C*cEnergy);
+  const cap=maxChroma(0.60,H)*0.93;   // 在 600 级亮度上探色域边界
+  let C=Math.min(Cintent, Math.max(0.075,cap));
+  C=Math.min(0.245,Math.max(0.072,C));
+  const capped=Cintent>C+0.004;
+  reasons.push({
+    k:'彩度',
+    v:`<b>${C.toFixed(3)}</b>　意图 ${Cintent.toFixed(3)}（行业基准 ${ind.C.toFixed(3)} × 活力 ${cEnergy.toFixed(2)}）${capped?`，被色域上限 ${cap.toFixed(3)} 收窄`:''}`,
+    w: capped
+      ? `色相 ${Math.round(H)}° 在该亮度下的彩度上限较低，再高就会溢出 sRGB 变成脏色`
+      : a.energy>0.3?'活力轴偏高，彩度上调以增强识别度'
+      : a.energy<-0.3?'活力轴偏低，彩度压至下限附近，靠明度和留白表达克制'
+      : '彩度接近行业基准'
+  });
+
+  if(!opt.autoColor){
+    const b=rgbToOklch(...hexToRgb(opt.brand));
+    C=b.C;
+    reasons[1]={k:'彩度',v:`<b>${C.toFixed(3)}</b>　取自你指定的品牌色`,w:''};
+  }
+
+  // ---- 色阶 ----
+  /* 把标准亮度阶梯按行业 pivotL 做整体平移，
+     让 500 级落在该色相最容易出彩的亮度上。
+     平移量随级数线性收窄，越靠两端越贴近标准阶梯。
+     平移后还要回头校验：若 600 级（主按钮色）对白底不足 3:1，
+     说明整条色阶偏亮，把平移量往回收，直到达标。 */
+  const baseShift=ind.pivotL-L_STOPS[ANCHOR];
+  function buildScale(shift){
+    const b={},Ls=[];
+    STOPS.forEach((s,i)=>{
+      let L=L_STOPS[i]+shift*(1-Math.abs(i-ANCHOR)/11);
+      if(i<=ANCHOR) L+=a.refine*0.010*(1-i/ANCHOR);
+      else L-=a.energy*0.012*((i-ANCHOR)/5);
+      L=Math.max(0.19,Math.min(0.988,L));
+      Ls.push(L);
+      const c=Math.min(C*C_RATIO[i],maxChroma(L,H)*0.96);
+      b[s]=oklchToHex(L,c,H);
+    });
+    return {b,Ls};
+  }
+  let shift=baseShift;
+  let {b:brand}=buildScale(shift);
+  // 白色文字压在 600 级上，至少要 4.5:1；不足则把色阶整体压暗
+  let guard=0;
+  while(contrast(brand[600],'#FFFFFF')<4.5 && guard++<24){
+    shift-=0.018;
+    ({b:brand}=buildScale(shift));
+  }
+  const pulled=Math.abs(shift-baseShift)>0.005;
+  if(pulled){
+    reasons.push({k:'亮度校准',
+      v:`色阶整体压暗 <b>${Math.abs(shift-baseShift).toFixed(2)}</b>　确保主色与白字达标`,
+      w:`该色相的自然亮度偏高，若按原锚点取色，主按钮上的白字只有 ${contrast(buildScale(baseShift).b[600],'#FFFFFF').toFixed(2)}:1，读不清`});
+  }
+  if(!opt.autoColor) brand[500]=opt.brand.toUpperCase();
+
+  const NC=[0.0018,0.0028,0.0045,0.0062,0.0080,0.0098,0.0108,0.0106,0.0098,0.0086,0.0076];
+  const neutral={};
+  STOPS.forEach((s,i)=>{
+    neutral[s]=oklchToHex(L_STOPS[i],NC[i]*(1+a.warm*0.6),H);
+  });
+
+  // ---- 语义色 ----
+  /* 语义色不能直接用满色域：满格是荧光色，和任何品牌调性都打架。
+     用色域上限的比例来控制，活力高的品牌比例高一点。 */
+  const semH={success:152,warning:78,danger:27,info:H};
+  const semRatio=0.58+a.energy*0.13;
+  const semantic={};
+  Object.entries(semH).forEach(([k,h])=>{
+    const solidL=0.585;
+    const cMax=maxChroma(solidL,h);
+    const cSolid=Math.max(0.055,Math.min(cMax*0.94, cMax*semRatio+0.045));
+    const solid=oklchToHex(solidL,cSolid,h);
+    const bgL=0.965, lineL=0.878;
+    semantic[k]={
+      bg:oklchToHex(bgL,Math.min(0.024+semRatio*0.016,maxChroma(bgL,h)*0.7),h),
+      line:oklchToHex(lineL,Math.min(0.052+semRatio*0.032,maxChroma(lineL,h)*0.7),h),
+      solid,
+      text:oklchToHex(0.452,Math.min(0.135,cMax*0.88),h),
+      on:pickOn(solid)
+    };
+  });
+
+  // ---- 字阶 ----
+  let ratio = ind.ratio + a.energy*0.055 + a.refine*0.02;
+  ratio = Math.max(1.18,Math.min(1.42,ratio));
+  ratio = Math.round(ratio*1000)/1000;
+  const base = sc.base;
+  reasons.push({
+    k:'字阶',
+    v:`<b>${ratio}</b>　行业基准 ${ind.ratio} ${a.energy>=0?'+':'−'}${Math.abs(a.energy*0.055).toFixed(3)}（活力轴）`,
+    w: ratio>1.32?'比值偏大，层级对比鲜明，适合营销与展示场景':ratio<1.24?'比值偏小，节奏紧凑，适合信息密集的界面':'比值适中，兼顾层级清晰与版面紧凑'
+  });
+
+  const spec=[['xs',-1.5],['sm',-1],['base',0],['lg',0.5],['xl',1],['2xl',2],['3xl',3],['4xl',4],['5xl',5]];
+  const type={};
+  spec.forEach(([n,p])=>{
+    const px=Math.round(base*Math.pow(ratio,p));
+    let lh = p>=3?1.14 : p>=1?1.28 : p>=-1?1.55 : 1.5;
+    // 精致高 → 行高略放宽，读起来更舒展
+    lh += a.refine*0.03;
+    type[n]={px,lh:Math.round(px*lh),lhRatio:Math.round(lh*100)/100,
+      ls: p>=3?-0.022 : p>=1?-0.012 : 0, weight: p>=1?600:400};
+  });
+
+  // ---- 间距 / 栅格 ----
+  const gap = Math.round(4*sc.dens);
+  const spacing=[0,1,2,3,4,5,6,8,10,12,16,20].map(n=>({n,px:Math.round(n*4*sc.dens)}));
+
+  // ---- 圆角 ----
+  let rBase = ind.radius + a.refine*7 - a.energy*3;
+  rBase = Math.max(2,Math.min(20,Math.round(rBase)));
+  const radius={none:0,xs:Math.round(rBase*0.45),sm:Math.round(rBase*0.7),
+    md:rBase,lg:Math.round(rBase*1.5),xl:Math.round(rBase*2.1),full:9999};
+  reasons.push({
+    k:'圆角',
+    v:`基准 <b>${rBase}px</b>　行业 ${ind.radius}px ${(a.refine*7-a.energy*3)>=0?'+':'−'}${Math.abs(a.refine*7-a.energy*3).toFixed(1)}（精致轴／活力轴）`,
+    w: rBase>=12?'大圆角偏亲和，适合面向消费者的产品':rBase<=6?'小圆角偏严谨，适合B端与专业场景':'圆角中等，形态中性'
+  });
+
+  // ---- 投影 ----
+  const shMul = 0.75 + a.energy*0.55 + a.refine*0.30;
+  const n5=neutral[950];
+  const mk=(al,o)=>`0 ${o}px ${Math.round(o*2.5)}px rgba(${hexToRgb(n5).join(',')},${al})`;
+  const shadow={
+    xs:mk(0.045*shMul,1), sm:mk(0.06*shMul,2), md:mk(0.085*shMul,5),
+    lg:mk(0.10*shMul,9), xl:mk(0.13*shMul,15)
+  };
+  reasons.push({
+    k:'投影',
+    v:`强度系数 <b>${shMul.toFixed(2)}</b>　活力 ${a.energy>=0?'+':''}${(a.energy*0.55).toFixed(2)}／精致 ${a.refine>=0?'+':''}${(a.refine*0.30).toFixed(2)}`,
+    w: shMul>1.15?'投影明显，用层次替代描边':shMul<0.85?'投影极轻，靠描边和留白分层':'投影中等，双层柔和'
+  });
+
+  // ---- 动效 ----
+  const durMul = 1 - a.energy*0.28;
+  const motion={
+    instant:{ms:Math.round(80*durMul),ease:'cubic-bezier(0.4,0,1,1)',use:'状态切换、hover'},
+    fast:{ms:Math.round(140*durMul),ease:'cubic-bezier(0.2,0,0.2,1)',use:'按钮反馈、开关'},
+    base:{ms:Math.round(220*durMul),ease:'cubic-bezier(0.2,0.8,0.3,1)',use:'展开收起、弹窗'},
+    slow:{ms:Math.round(340*durMul),ease:'cubic-bezier(0.16,1,0.3,1)',use:'页面转场、大块位移'}
+  };
+  Object.values(motion).forEach(m=>{m.ms=Math.max(60,Math.min(520,m.ms));});
+
+  // ---- 栅格 ----
+  const grid={cols:sc.grid,gutter:Math.round(16*sc.dens*2)/2+8,margin:sc.grid===4?16:24,maxW:sc.grid===4?440:1200};
+
+  // ---- 别名层 ----
+  const alias={
+    'bg-canvas':neutral[50],'bg-surface':'#FFFFFF','bg-subtle':neutral[100],'bg-inverse':neutral[950],
+    'text-primary':neutral[950],'text-secondary':neutral[600],'text-tertiary':neutral[500],
+    'text-inverse':'#FFFFFF',
+    'text-brand':contrast(brand[700],'#FFFFFF')>=4.5?brand[700]:brand[800],
+    'border-default':neutral[200],'border-strong':neutral[400],'border-brand':brand[400],
+    'action-primary':brand[600],'action-primary-hover':brand[700],'action-primary-on':pickOn(brand[600]),
+    'focus-ring':brand[400]
+  };
+
+  // ---- 色彩配比 60-30-10 ----
+  const ratioPlan=[
+    {p:60,label:'中性底色',hex:neutral[100],use:'页面背景、大面积容器'},
+    {p:30,label:'品牌主色',hex:brand[600],use:'主按钮、导航、强调区'},
+    {p:10,label:'语义点缀',hex:semantic.info.solid,use:'状态、图标、提示'}
+  ];
+
+  const totalTokens=Object.keys(brand).length+Object.keys(neutral).length+
+    Object.keys(semantic).length*4+Object.keys(alias).length+
+    Object.keys(type).length*3+spacing.length+Object.keys(radius).length+
+    Object.keys(shadow).length+Object.keys(motion).length*2;
+
+  return {brand,neutral,semantic,type,spacing,radius,shadow,motion,grid,alias,
+    ratioPlan,H,C,ratio,base,reasons,totalTokens,
+    industry:opt.industry,scene:opt.scene,axes:a,
+    indLabel:ind.label,scLabel:sc.label};
+}
+
+/* ============================================================
+   E. 状态
+   ============================================================ */
+const state={
+  brief:'',axes:{warm:0,energy:0,refine:0},
+  industry:'tech',scene:'landing',
+  autoColor:true,brand:'#6A3CD1',
+  exportKey:'tokens',tokens:null,analysis:null
+};
+
+const SAMPLES=[
+  {label:'SaaS 财税',text:'我们是一个面向中小企业的智能财税平台，主打「让记账不再痛苦」。品牌希望传达专业、可靠，但不古板。目标用户是 30-45 岁的会计和小老板，他们厌恶复杂的软件。设计要清爽、高效，让人一眼看懂。'},
+  {label:'母婴品牌',text:'新锐母婴品牌，产品是天然成分的婴儿护肤。品牌调性温暖、亲切、让人安心，像一个贴心的妈妈。用户是 25-35 岁的年轻妈妈，她们关心成分安全，喜欢柔和的色彩和圆润的形态。'},
+  {label:'高端餐饮',text:'一家做江浙菜的精品餐厅，客单价 300 左右。品牌要传达精致、讲究、有格调，但不能给人距离感。希望有文化底蕴，克制而高级。'},
+  {label:'开发者工具',text:'面向开发者的 API 管理工具。品牌调性极简、克制、专业，用户是工程师，讨厌花哨的东西。界面要高密度、信息清晰、键盘操作优先。'},
+  {label:'健身 App',text:'一个年轻化的健身 App，主打居家训练。品牌要活力、有冲击力、鼓励突破自我。用户是 20-30 岁的年轻人，喜欢大胆的视觉和强烈的节奏感。'},
+  {label:'医疗诊所',text:'连锁口腔诊所，需要建立信任感。品牌调性专业、洁净、让人放心，但也希望不要太冰冷，要有关怀感。用户覆盖全年龄段。'}
+];
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const txtOn=h=>contrast(h,'#FFFFFF')>=3.2?'#FFFFFF':'#191721';
+
+function renderRamp(el,obj){
+  el.innerHTML=STOPS.map(s=>{
+    const h=obj[s];
+    return `<div class="ri2" style="background:${h};color:${txtOn(h)}" data-hex="${h}" title="点击复制 ${h}">
+      <div class="rn">${s}</div><div class="rh">${h.replace('#','')}</div></div>`;
+  }).join('');
+}
+
+/* ---------------- 渲染主流程 ---------------- */
+function render(){
+  const t=derive(state);
+  state.tokens=t;
+
+  // 标题
+  $('outTitle').textContent=t.indLabel;
+  $('topName').textContent=state.analysis.industry!=='other'?t.indLabel.split(' · ')[0]:'品牌方案';
+
+  const axisWord=w=>Math.abs(w)<0.18?'中性':w>0?'偏'+(w>0.5?'强':'中等'):'偏'+(w<-0.5?'强':'中等');
+  $('outDesc').textContent=`${t.scLabel}　·　${axisWord(t.axes.warm)}${t.axes.warm>=0?'亲和':'理性'}　·　${axisWord(t.axes.energy)}${t.axes.energy>=0?'活力':'沉稳'}　·　${axisWord(t.axes.refine)}${t.axes.refine>=0?'精致':'务实'}`;
+
+  $('outTags').innerHTML=[
+    {t:`色相 ${Math.round(t.H)}°`,acc:1},
+    {t:`${t.ratio} 字阶`,acc:0},
+    {t:`${t.radius.md}px 圆角`,acc:0},
+    {t:`${t.totalTokens} Tokens`,acc:1}
+  ].map(x=>`<span class="tg ${x.acc?'acc':''}">${x.t}</span>`).join('');
+
+  // 推导说明
+  $('ratBody').innerHTML=t.reasons.map(r=>`
+    <div class="ri">
+      <div class="ri-k">${r.k}</div>
+      <div class="ri-v">${r.v}${r.w?`<div style="color:var(--ink3);font-size:11px;margin-top:2px">${r.w}</div>`:''}</div>
+    </div>`).join('')+
+    `<div class="ri"><div class="ri-k">来源</div><div class="ri-v">
+       ${state.analysis.wordCount} 字品牌素材，命中
+       <b>${Object.values(state.analysis.hits).flat().length}</b> 个调性词
+       ${state.analysis.wordCount<30?'<span style="color:var(--warn)">（素材偏少，建议补充到 80 字以上）</span>':''}
+     </div></div>`;
+
+  // 色彩
+  renderRamp($('rampBrand'),t.brand);
+  renderRamp($('rampNeutral'),t.neutral);
+  $('rampN').textContent=`色相锁定 ${Math.round(t.H)}° · 彩度 ${t.C.toFixed(3)}`;
+
+  $('semGrid').innerHTML=Object.entries(t.semantic).map(([k,v])=>{
+    const L={success:'成功',warning:'警告',danger:'危险',info:'信息'}[k];
+    return `<div class="s4">
+      <div class="s4c" style="background:${v.solid};color:${v.on}">${L} ${v.solid}</div>
+      <div class="s4m"><div class="s4k" style="color:${v.text}">${k}</div>
+      <div class="s4v">bg ${v.bg}</div></div></div>`;
+  }).join('');
+
+  // 配比
+  $('ratioBar').innerHTML=t.ratioPlan.map(p=>
+    `<div class="rb" style="flex:${p.p};background:${p.hex};color:${pickOn(p.hex)}">
+      ${p.p}%<span>${p.label}</span></div>`).join('');
+  $('useGrid').innerHTML=t.ratioPlan.map(p=>`
+    <div class="use"><span class="use-d" style="background:${p.hex}"></span>
+    <span class="use-k">${p.label}</span><span class="use-v">${p.use}</span></div>`).join('');
+
+  // 字体
+  document.documentElement.style.setProperty('--demo-font',
+    "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif");
+  $('typeN').textContent=`比值 ${t.ratio} · 基准 ${t.base}px`;
+  $('typeList').innerHTML=Object.entries(t.type).map(([k,v])=>`
+    <div class="tr">
+      <div class="tr-m"><b>${k}</b>　${v.px}px<br>行高 ${v.lhRatio}／字距 ${v.ls}em</div>
+      <div class="tr-s" style="font-size:${v.px}px;line-height:${v.lhRatio};
+        letter-spacing:${v.ls}em;font-weight:${v.weight}">设计系统 Design 0123</div>
+    </div>`).join('');
+
+  $('typeRules').innerHTML=[
+    ['正文最小字号',`${t.type.xs.px}px（仅用于辅助说明，不用于正文）`],
+    ['正文默认',`${t.type.base.px}px / 行高 ${t.type.base.lhRatio}　每行建议 45–75 字符`],
+    ['标题字重',`从 ${t.type.lg.px}px 起用 600，字重差比字号差更能拉开层级`],
+    ['字距',`≥${t.type['3xl'].px}px 用负字距，字越大越要收紧`],
+    ['字体族','中文优先 PingFang SC / 思源黑体，英文配 Inter / SF Pro'],
+    ['数字','金额与表格用等宽数字 font-variant-numeric: tabular-nums']
+  ].map(([k,v])=>`<div class="use"><span class="use-k" style="flex:0 0 92px">${k}</span>
+    <span class="use-v">${v}</span></div>`).join('');
+
+  // 栅格
+  $('gridN').textContent=`${t.grid.cols} 栏 · 间距 ${t.grid.gutter}px · 最大宽 ${t.grid.maxW}px`;
+  $('gridViz').innerHTML=Array.from({length:t.grid.cols},()=>'<div class="g12"></div>').join('');
+
+  $('spList').innerHTML=t.spacing.map(s=>`
+    <div class="sp"><span class="sp-n">${s.n}</span>
+      <span class="sp-b" style="width:${Math.min(s.px*2.8,360)}px;background:${t.brand[600]}"></span>
+      <span class="sp-v">${s.px}px</span></div>`).join('');
+
+  // 圆角
+  $('rgGrid').innerHTML=Object.entries(t.radius).map(([k,v])=>`
+    <div class="rg"><div class="rg-b" style="border-radius:${Math.min(v,20)}px;
+      background:${t.brand[50]};border-color:${t.brand[400]}"></div>
+      <div class="rg-n">${k}</div><div class="rg-v">${v>9000?'9999':v}px</div></div>`).join('');
+
+  $('shGrid').innerHTML=Object.entries(t.shadow).map(([k,v])=>
+    `<div class="sh" style="box-shadow:${v}">${k}</div>`).join('');
+
+  // 动效
+  $('moN').textContent=`${Object.keys(t.motion).length} 档`;
+  $('moGrid').innerHTML=Object.entries(t.motion).map(([k,m])=>`
+    <div class="mo">
+      <div class="mo-t">${k}<em>${m.ms}ms</em></div>
+      <svg class="curve" viewBox="0 0 200 38" preserveAspectRatio="none">
+        <path d="${easeCurve(m.ease)}" fill="none" stroke="${t.brand[500]}" stroke-width="2"/>
+      </svg>
+      <div class="mo-d">${m.use}<br><span style="font-family:var(--mono);font-size:9px">${m.ease}</span></div>
+    </div>`).join('');
+
+  renderDemo(t);
+  renderA11y(t);
+  renderExport(t);
+  $('status').textContent=`${t.totalTokens} 个 Token`;
+  $('status').classList.remove('done');
+}
+
+/* 把 cubic-bezier 画成曲线，直观展示缓动特性 */
+function easeCurve(str){
+  const m=str.match(/cubic-bezier\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)/);
+  const [,x1,y1,x2,y2]=m?m.map(Number):[0.2,0,0.2,1];
+  let d='';
+  for(let i=0;i<=40;i++){
+    const t=i/40;
+    const x=3*(1-t)**2*t*x1+3*(1-t)*t*t*x2+t**3;
+    const y=3*(1-t)**2*t*y1+3*(1-t)*t*t*y2+t**3;
+    d+=(i?'L':'M')+(x*190+5).toFixed(1)+' '+(34-y*30).toFixed(1);
+  }
+  return d;
+}
+
+function renderDemo(t){
+  const fs='font-family:var(--demo-font)';
+  const b=t.brand;
+  const btn=(bg,fg,l,sh='')=>`<button style="${fs};height:38px;padding:0 17px;
+    border-radius:${t.radius.md}px;font-size:${t.type.sm.px}px;font-weight:600;
+    background:${bg};color:${fg};border:none;box-shadow:${sh||'none'};cursor:pointer">${l}</button>`;
+
+  $('demoButtons').innerHTML=
+    btn(b[600],pickOn(b[600]),'主要按钮',t.shadow.xs)+
+    `<button style="${fs};height:38px;padding:0 17px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:#fff;color:${b[700]};
+      border:1px solid ${b[300]};cursor:pointer">次要按钮</button>`+
+    `<button style="${fs};height:38px;padding:0 17px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:transparent;
+      color:${t.neutral[600]};border:none;cursor:pointer">文字按钮</button>`+
+    `<button style="${fs};height:38px;padding:0 17px;border-radius:${t.radius.md}px;
+      font-size:${t.type.sm.px}px;font-weight:600;background:${t.neutral[200]};
+      color:${t.neutral[500]};border:none;cursor:not-allowed">禁用</button>`;
+
+  $('demoInputs').innerHTML=`
+    <label style="${fs};display:block;font-size:${t.type.sm.px}px;font-weight:600;
+      color:${t.alias['text-secondary']};margin-bottom:5px">邮箱地址</label>
+    <input style="${fs};width:100%;height:40px;padding:0 11px;font-size:${t.type.base.px}px;
+      border-radius:${t.radius.md}px;border:1px solid ${t.alias['border-default']};
+      background:#fff;color:${t.alias['text-primary']};outline:none" placeholder="you@example.com">
+    <div style="${fs};font-size:${t.type.xs.px}px;color:${t.alias['text-tertiary']};margin-top:4px">
+      我们只会用它发送通知</div>
+    <div style="margin-top:11px">
+      <input style="${fs};width:100%;height:40px;padding:0 11px;font-size:${t.type.base.px}px;
+        border-radius:${t.radius.md}px;border:1.5px solid ${t.semantic.danger.solid};
+        background:#fff;color:${t.alias['text-primary']};outline:none" value="错误的输入">
+      <div style="${fs};font-size:${t.type.xs.px}px;color:${t.semantic.danger.text};margin-top:4px">
+        该邮箱已被注册</div>
+    </div>`;
+
+  $('demoCard').innerHTML=`
+    <div style="${fs};background:#fff;border:1px solid ${t.alias['border-default']};
+      border-radius:${t.radius.lg}px;padding:17px;box-shadow:${t.shadow.md}">
+      <div style="font-size:${t.type.lg.px}px;font-weight:600;
+        color:${t.alias['text-primary']};letter-spacing:${t.type.lg.ls}em;margin-bottom:4px">卡片标题</div>
+      <div style="font-size:${t.type.sm.px}px;color:${t.alias['text-secondary']};
+        line-height:1.6;margin-bottom:13px">这是卡片描述文字，用来验证正文在既定字阶下的可读性。</div>
+      <div style="display:flex;gap:7px">
+        <span style="font-size:${t.type.xs.px}px;font-weight:600;padding:3px 9px;
+          border-radius:${t.radius.full}px;background:${b[50]};color:${b[700]}">设计</span>
+        <span style="font-size:${t.type.xs.px}px;font-weight:600;padding:3px 9px;
+          border-radius:${t.radius.full}px;background:${t.semantic.success.bg};
+          color:${t.semantic.success.text}">已发布</span>
+      </div></div>`;
+
+  $('demoBadges').innerHTML=Object.entries(t.semantic).map(([k,v])=>{
+    const L={success:'成功',warning:'警告',danger:'危险',info:'信息'}[k];
+    return `<span style="${fs};font-size:${t.type.xs.px}px;font-weight:600;padding:3px 10px;
+      border-radius:${t.radius.full}px;background:${v.bg};color:${v.text};
+      border:1px solid ${v.line}">${L}</span>`;
+  }).join('');
+
+  $('demoAlerts').innerHTML=['info','success','warning','danger'].map(k=>{
+    const v=t.semantic[k],L={info:'信息',success:'成功',warning:'警告',danger:'危险'}[k];
+    return `<div style="${fs};display:flex;gap:9px;align-items:flex-start;padding:10px 12px;
+      border-radius:${t.radius.md}px;background:${v.bg};border:1px solid ${v.line}">
+      <span style="width:6px;height:6px;border-radius:50%;background:${v.solid};
+        margin-top:6px;flex:0 0 6px"></span>
+      <div><div style="font-size:${t.type.sm.px}px;font-weight:600;color:${v.text}">${L}提示</div>
+      <div style="font-size:${t.type.xs.px}px;color:${t.alias['text-secondary']};line-height:1.5">
+        这是 ${k} 语义色的正文示例，用于验证对比是否达标。</div></div></div>`;
+  }).join('');
+}
+
+function renderA11y(t){
+  const items=[];
+  const add=(lv,ti,d)=>items.push({lv,ti,d});
+
+  const c1=contrast(t.alias['text-primary'],'#FFFFFF');
+  add(c1>=7?'ok':c1>=4.5?'ok':'bad','主文字对比度',
+    `${t.alias['text-primary']} 于白底，${c1.toFixed(2)}:1（要求 ≥4.5，≥7 为 AAA）`);
+
+  const c2=contrast(t.alias['text-secondary'],'#FFFFFF');
+  add(c2>=4.5?'ok':'warn','次要文字对比度',
+    `${t.alias['text-secondary']} 于白底，${c2.toFixed(2)}:1${c2>=4.5?'':'，低于 4.5，长段落慎用'}`);
+
+  const c3=contrast(t.alias['action-primary'],'#FFFFFF');
+  add(c3>=4.5?'ok':'warn','品牌主色对比度',
+    `${t.alias['action-primary']} 于白底，${c3.toFixed(2)}:1${c3>=4.5?'，可作链接文字色':'，仅可用于图形与大色块'}`);
+
+  const c4=contrast(t.alias['action-primary-on'],t.alias['action-primary']);
+  add(c4>=4.5?'ok':'bad','按钮文字对比度',
+    `${t.alias['action-primary-on']} 于 ${t.alias['action-primary']}，${c4.toFixed(2)}:1`);
+
+  let minGap=1,gapAt='';
+  for(let i=1;i<STOPS.length;i++){
+    const g=Math.abs(relLum(t.brand[STOPS[i]])-relLum(t.brand[STOPS[i-1]]));
+    if(g<minGap){minGap=g;gapAt=`${STOPS[i-1]}/${STOPS[i]}`;}
+  }
+  add(minGap>=0.016?'ok':'warn','色阶可分辨度',
+    `最接近的相邻两级 ${gapAt}，亮度差 ${minGap.toFixed(3)}${minGap>=0.016?'，肉眼可辨':'，偏小建议拉开'}`);
+
+  add(t.ratio>=1.2&&t.ratio<=1.42?'ok':'warn','字阶比值',
+    `当前 ${t.ratio}${t.ratio<1.2?'，低于 1.2 层级不清':t.ratio>1.42?'，高于 1.42 显得跳脱':'，落在 1.2–1.42 合理区间'}`);
+
+  add(t.spacing.every(s=>s.px%4===0)?'ok':'warn','间距基准',
+    `${t.spacing.length} 个间距值${t.spacing.every(s=>s.px%4===0)?'均为 4 的整数倍':'存在非 4 倍数'}`);
+
+  const badSem=['success','warning','danger','info'].filter(k=>
+    contrast(t.semantic[k].text,t.semantic[k].bg)<4.5);
+  add(badSem.length===0?'ok':'warn','语义色可读性',
+    badSem.length===0?'四组语义色文字与底色均达 4.5:1'
+      :`${badSem.map(k=>({success:'成功',warning:'警告',danger:'危险',info:'信息'}[k])).join('、')} 未达 4.5:1`);
+
+  const pass=items.filter(i=>i.lv==='ok').length;
+  $('chkPass').textContent=pass;
+  $('chkTotal').textContent=items.length;
+  $('chkList').innerHTML=items.map(i=>`
+    <div class="ci"><span class="ci-i ${i.lv}">${i.lv==='ok'?'✓':'!'}</span>
+    <div><div class="ci-t">${i.ti}</div><div class="ci-d">${i.d}</div></div></div>`).join('');
+
+  // 误用清单：根据当前参数动态生成
+  const donts=[];
+  if(t.radius.md>=12) donts.push('不要在小尺寸图标按钮上沿用大圆角，会显得笨重，图标按钮建议用 radius.sm');
+  else donts.push('不要混用其他圆角值，所有圆角都该出自本表的 6 档');
+  donts.push(`不要把 brand.${600} 直接当正文字色，正文一律用 text-primary`);
+  donts.push('不要在品牌色底上再叠语义色，会互相抢占注意力');
+  if(contrast(t.brand[400],'#FFFFFF')<3) donts.push('brand.400 对比度不足，不要用于任何需要辨认的图形或文字');
+  donts.push('组件里不要直接引用 brand.xxx 原始色阶，只引用 alias 别名层，换肤时才不会漏');
+  if(t.axes.energy>0.4) donts.push('投影已偏强，同一屏内不要再叠加超过两层，否则视觉发脏');
+  $('dontList').innerHTML=donts.map(d=>`<li>${d}</li>`).join('');
+}
+
+/* ---------------- 导出 ---------------- */
+const EXPORTS=[
+  {key:'tokens',label:'tokens.json'},
+  {key:'css',label:'variables.css'},
+  {key:'tailwind',label:'tailwind.config.js'},
+  {key:'figma',label:'figma-variables.json'},
+  {key:'spec',label:'spec.md'},
+  {key:'rules',label:'AI-PROMPT.md'}
+];
+
+function buildExport(t,key){
+  if(key==='tokens'){
+    return JSON.stringify({
+      $description:'由品牌方案推导的设计令牌',
+      $style:{industry:t.indLabel,scene:t.scLabel,
+        axes:{warm:+t.axes.warm.toFixed(2),energy:+t.axes.energy.toFixed(2),refine:+t.axes.refine.toFixed(2)},
+        hue:Math.round(t.H),chroma:+t.C.toFixed(3)},
+      color:{
+        brand:Object.fromEntries(STOPS.map(s=>[String(s),{$type:'color',$value:t.brand[s]}])),
+        neutral:Object.fromEntries(STOPS.map(s=>[String(s),{$type:'color',$value:t.neutral[s]}])),
+        ...Object.fromEntries(Object.entries(t.semantic).map(([k,v])=>[k,{
+          bg:{$type:'color',$value:v.bg},line:{$type:'color',$value:v.line},
+          solid:{$type:'color',$value:v.solid},text:{$type:'color',$value:v.text}}]))
+      },
+      alias:Object.fromEntries(Object.entries(t.alias).map(([k,v])=>[k,{$type:'color',$value:v}])),
+      typography:Object.fromEntries(Object.entries(t.type).map(([k,v])=>[k,{$type:'typography',
+        $value:{fontSize:v.px+'px',lineHeight:String(v.lhRatio),letterSpacing:v.ls+'em',fontWeight:v.weight}}])),
+      spacing:Object.fromEntries(t.spacing.map(s=>[String(s.n),{$type:'dimension',$value:s.px+'px'}])),
+      radius:Object.fromEntries(Object.entries(t.radius).map(([k,v])=>[k,{$type:'dimension',$value:(v>9000?9999:v)+'px'}])),
+      shadow:Object.fromEntries(Object.entries(t.shadow).map(([k,v])=>[k,{$type:'shadow',$value:v}])),
+      motion:Object.fromEntries(Object.entries(t.motion).map(([k,m])=>[k,{$type:'transition',
+        $value:{duration:m.ms+'ms',timingFunction:m.ease}}])),
+      grid:t.grid
+    },null,2);
+  }
+
+  if(key==='css'){
+    let s=`/* 由品牌方案推导 · ${t.indLabel} · ${t.scLabel}\n   色相 ${Math.round(t.H)}°　彩度 ${t.C.toFixed(3)}　字阶 ${t.ratio} */\n\n:root {\n`;
+    s+='  /* 品牌色 */\n';
+    STOPS.forEach(x=>s+=`  --brand-${x}: ${t.brand[x]};\n`);
+    s+='\n  /* 中性色 */\n';
+    STOPS.forEach(x=>s+=`  --neutral-${x}: ${t.neutral[x]};\n`);
+    s+='\n  /* 语义色 */\n';
+    Object.entries(t.semantic).forEach(([k,v])=>{
+      s+=`  --${k}-bg: ${v.bg};\n  --${k}-line: ${v.line};\n  --${k}-solid: ${v.solid};\n  --${k}-text: ${v.text};\n`;
+    });
+    s+='\n  /* 别名层（组件只引用这层）*/\n';
+    Object.entries(t.alias).forEach(([k,v])=>s+=`  --${k}: ${v};\n`);
+    s+='\n  /* 字阶 */\n';
+    Object.entries(t.type).forEach(([k,v])=>{
+      s+=`  --font-${k}-size: ${v.px}px;\n  --font-${k}-lh: ${v.lhRatio};\n  --font-${k}-ls: ${v.ls}em;\n`;
+    });
+    s+='\n  /* 间距 */\n';
+    t.spacing.forEach(x=>s+=`  --space-${x.n}: ${x.px}px;\n`);
+    s+='\n  /* 圆角 */\n';
+    Object.entries(t.radius).forEach(([k,v])=>s+=`  --radius-${k}: ${v>9000?9999:v}px;\n`);
+    s+='\n  /* 投影 */\n';
+    Object.entries(t.shadow).forEach(([k,v])=>s+=`  --shadow-${k}: ${v};\n`);
+    s+='\n  /* 动效 */\n';
+    Object.entries(t.motion).forEach(([k,m])=>{
+      s+=`  --motion-${k}-dur: ${m.ms}ms;\n  --motion-${k}-ease: ${m.ease};\n`;
+    });
+    s+='\n  /* 栅格 */\n';
+    s+=`  --grid-cols: ${t.grid.cols};\n  --grid-gutter: ${t.grid.gutter}px;\n  --grid-max: ${t.grid.maxW}px;\n`;
+    s+='}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n';
+    s+=`    --bg-canvas: ${t.neutral[950]};\n    --bg-surface: ${t.neutral[900]};\n`;
+    s+=`    --bg-subtle: ${t.neutral[800]};\n    --text-primary: ${t.neutral[50]};\n`;
+    s+=`    --text-secondary: ${t.neutral[300]};\n    --text-tertiary: ${t.neutral[400]};\n`;
+    s+=`    --border-default: ${t.neutral[800]};\n    --border-strong: ${t.neutral[700]};\n  }\n}\n`;
+    return s;
+  }
+
+  if(key==='tailwind'){
+    let s=`/** 由品牌方案推导 · 合并进 theme.extend */\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        brand: {\n`;
+    STOPS.forEach(x=>s+=`          ${x}: '${t.brand[x]}',\n`);
+    s+=`          DEFAULT: '${t.brand[600]}',\n        },\n        neutral: {\n`;
+    STOPS.forEach(x=>s+=`          ${x}: '${t.neutral[x]}',\n`);
+    s+=`        },\n`;
+    Object.entries(t.semantic).forEach(([k,v])=>{
+      s+=`        ${k}: { bg: '${v.bg}', line: '${v.line}', DEFAULT: '${v.solid}', text: '${v.text}' },\n`;
+    });
+    s+=`      },\n      fontSize: {\n`;
+    Object.entries(t.type).forEach(([k,v])=>{
+      s+=`        '${k}': ['${v.px}px', { lineHeight: '${v.lhRatio}', letterSpacing: '${v.ls}em', fontWeight: '${v.weight}' }],\n`;
+    });
+    s+=`      },\n      spacing: {\n`;
+    t.spacing.forEach(x=>s+=`        '${x.n}': '${x.px}px',\n`);
+    s+=`      },\n      borderRadius: {\n`;
+    Object.entries(t.radius).forEach(([k,v])=>s+=`        '${k}': '${v>9000?9999:v}px',\n`);
+    s+=`      },\n      boxShadow: {\n`;
+    Object.entries(t.shadow).forEach(([k,v])=>s+=`        '${k}': '${v}',\n`);
+    s+=`      },\n      transitionDuration: {\n`;
+    Object.entries(t.motion).forEach(([k,m])=>s+=`        '${k}': '${m.ms}ms',\n`);
+    s+=`      },\n      transitionTimingFunction: {\n`;
+    Object.entries(t.motion).forEach(([k,m])=>s+=`        '${k}': '${m.ease}',\n`);
+    s+=`      },\n    },\n  },\n};\n`;
+    return s;
+  }
+
+  if(key==='figma'){
+    const o={};
+    STOPS.forEach(x=>o['brand/'+x]={$type:'color',$value:t.brand[x]});
+    STOPS.forEach(x=>o['neutral/'+x]={$type:'color',$value:t.neutral[x]});
+    Object.entries(t.semantic).forEach(([k,v])=>{
+      o[k+'/bg']={$type:'color',$value:v.bg};
+      o[k+'/line']={$type:'color',$value:v.line};
+      o[k+'/solid']={$type:'color',$value:v.solid};
+      o[k+'/text']={$type:'color',$value:v.text};
+    });
+    Object.entries(t.alias).forEach(([k,v])=>o['alias/'+k]={$type:'color',$value:v});
+    t.spacing.forEach(x=>o['spacing/'+x.n]={$type:'spacing',$value:x.px+'px'});
+    Object.entries(t.radius).forEach(([k,v])=>o['radius/'+k]={$type:'borderRadius',$value:(v>9000?9999:v)+'px'});
+    Object.entries(t.type).forEach(([k,v])=>{
+      o['font/'+k+'/size']={$type:'fontSizes',$value:v.px+'px'};
+      o['font/'+k+'/lineHeight']={$type:'lineHeights',$value:String(v.lhRatio)};
+    });
+    return JSON.stringify(o,null,2);
+  }
+
+  if(key==='spec'){
+    let m=`# 设计规范\n\n> 由品牌方案推导 · ${t.indLabel} · ${t.scLabel}\n\n`;
+    m+=`## 推导依据\n\n| 项 | 值 |\n|---|---|\n`;
+    t.reasons.forEach(r=>{
+      const plain=r.v.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      m+=`| ${r.k} | ${plain} |\n`;
+    });
+    m+=`\n## 色彩\n\n### 品牌色阶\n\n| 级 | 色值 |\n|---|---|\n`;
+    STOPS.forEach(x=>m+=`| ${x} | \`${t.brand[x]}\` |\n`);
+    m+=`\n### 中性色阶\n\n| 级 | 色值 |\n|---|---|\n`;
+    STOPS.forEach(x=>m+=`| ${x} | \`${t.neutral[x]}\` |\n`);
+    m+=`\n### 语义色\n\n| 语义 | 底色 | 描边 | 实色 | 文字 |\n|---|---|---|---|---|\n`;
+    Object.entries(t.semantic).forEach(([k,v])=>
+      m+=`| ${k} | \`${v.bg}\` | \`${v.line}\` | \`${v.solid}\` | \`${v.text}\` |\n`);
+    m+=`\n### 色彩配比（60-30-10）\n\n`;
+    t.ratioPlan.forEach(p=>m+=`- **${p.p}%** ${p.label} \`${p.hex}\` — ${p.use}\n`);
+    m+=`\n## 字体\n\n| 层级 | 字号 | 行高 | 字距 | 字重 |\n|---|---|---|---|---|\n`;
+    Object.entries(t.type).forEach(([k,v])=>
+      m+=`| ${k} | ${v.px}px | ${v.lhRatio} | ${v.ls}em | ${v.weight} |\n`);
+    m+=`\n## 栅格\n\n${t.grid.cols} 栏 · 间距 ${t.grid.gutter}px · 最大宽 ${t.grid.maxW}px\n`;
+    m+=`\n## 间距\n\n基准 4px\n\n| 名 | 值 |\n|---|---|\n`;
+    t.spacing.forEach(x=>m+=`| ${x.n} | ${x.px}px |\n`);
+    m+=`\n## 圆角\n\n| 名 | 值 |\n|---|---|\n`;
+    Object.entries(t.radius).forEach(([k,v])=>m+=`| ${k} | ${v>9000?9999:v}px |\n`);
+    m+=`\n## 投影\n\n| 名 | 值 |\n|---|---|\n`;
+    Object.entries(t.shadow).forEach(([k,v])=>m+=`| ${k} | \`${v}\` |\n`);
+    m+=`\n## 动效\n\n| 档 | 时长 | 缓动 | 用途 |\n|---|---|---|---|\n`;
+    Object.entries(t.motion).forEach(([k,v])=>
+      m+=`| ${k} | ${v.ms}ms | \`${v.ease}\` | ${v.use} |\n`);
+    m+=`\n## 别名层\n\n> 组件只引用这一层\n\n| 别名 | 值 |\n|---|---|\n`;
+    Object.entries(t.alias).forEach(([k,v])=>m+=`| \`${k}\` | \`${v}\` |\n`);
+    return m;
+  }
+
+  // AI-PROMPT.md —— 给 AI 编程工具用的约束文件
+  let p=`# 设计约束（给 AI 编程助手）\n\n`;
+  p+=`生成任何界面代码时，必须遵守以下约束。不要自行发明颜色、字号、间距。\n\n`;
+  p+=`## 颜色\n\n只使用 CSS 变量，禁止硬编码十六进制。\n\n\`\`\`css\n`;
+  Object.entries(t.alias).forEach(([k,v])=>p+=`var(--${k})      /* ${v} */\n`);
+  p+=`\`\`\`\n\n品牌色变量：\`--brand-50\` … \`--brand-950\`（${t.brand[500]} 为 500 级）\n\n`;
+  p+=`## 字号\n\n\`\`\`\n`;
+  Object.entries(t.type).forEach(([k,v])=>
+    p+=`--font-${k}-size: ${v.px}px; line-height: ${v.lhRatio}; letter-spacing: ${v.ls}em;\n`);
+  p+=`\`\`\`\n\n## 间距\n\n所有 margin / padding / gap 必须是以下值之一（px）：\n\n`;
+  p+=t.spacing.map(s=>s.px).join(', ')+`\n\n`;
+  p+=`**禁止出现其他数值。**\n\n## 圆角\n\n`;
+  Object.entries(t.radius).forEach(([k,v])=>p+=`- \`${k}\`: ${v>9000?9999:v}px\n`);
+  p+=`\n## 动效\n\n`;
+  Object.entries(t.motion).forEach(([k,v])=>p+=`- ${k}: ${v.ms}ms ${v.ease} — ${v.use}\n`);
+  p+=`\n## 禁止事项\n\n`;
+  const donts=[];
+  donts.push('不要硬编码颜色值');
+  donts.push('不要使用上表之外的间距数值');
+  if(t.radius.md>=12) donts.push('图标按钮不要用 radius.md，改用 radius.sm');
+  donts.push('不要直接在组件里引用 brand.xxx，只引用 alias 层');
+  donts.push('不要在品牌色底上叠加语义色');
+  donts.forEach(d=>p+=`- ${d}\n`);
+  p+=`\n## 界面风格\n\n- 圆角基准 ${t.radius.md}px\n- 投影强度 ${(0.75+t.axes.energy*0.55+t.axes.refine*0.30).toFixed(2)}（1.0 为中等）\n- 栅格 ${t.grid.cols} 栏，间距 ${t.grid.gutter}px\n`;
+  return p;
+}
+
+function renderExport(t){
+  $('exHead').innerHTML=EXPORTS.map(e=>
+    `<button class="ex-t ${e.key===state.exportKey?'on':''}" data-ex="${e.key}">${e.label}</button>`).join('');
+  $('exCode').textContent=buildExport(t,state.exportKey);
+}
+</script>
+<script>
+/* ---------------- 初始化控件 ---------------- */
+$('industry').innerHTML=Object.entries(INDUSTRY).map(([k,v])=>
+  `<option value="${k}">${v.label}</option>`).join('');
+
+$('scenes').innerHTML=Object.entries(SCENES).map(([k,v])=>
+  `<button class="sc ${k===state.scene?'on':''}" data-sc="${k}">${v.label}</button>`).join('');
+
+$('sampleBtns').innerHTML=SAMPLES.map((s,i)=>
+  `<button class="mini-b" data-sample="${i}">${s.label}</button>`).join('');
+
+/* ---------------- 关键词高亮 ---------------- */
+function renderKws(analysis){
+  const all=[];
+  /* analysis 初始是 null（state 定义里写的就是 null），
+     而 renderKws 有几条调用路径跑在 applyBrief 之前 ——
+     直接 Object.entries(analysis.hits) 会在启动时抛
+     TypeError: Cannot read properties of null，整个初始化中断。 */
+  for(const [axis,hits] of Object.entries((analysis&&analysis.hits)||{})){
+    hits.forEach(h=>all.push({...h,axis}));
+  }
+  if(!all.length){
+    $('kws').innerHTML='<span class="kw-none">还没识别到调性词，写点描述或点上面的示例</span>';
+    return;
+  }
+  const axisName={warm:'冷暖',energy:'活力',refine:'精致'};
+  $('kws').innerHTML=all.map(h=>
+    `<span class="kw ${h.dir<0?'off':''}" title="${axisName[h.axis]}${h.dir>0?'正向':'反向'}">${h.w}</span>`
+  ).join('');
+}
+
+/* ---------------- 主更新 ---------------- */
+let rafId=null;
+function update(fromText=false){
+  if(rafId)cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(()=>{
+    if(fromText){
+      state.analysis=analyzeText(state.brief);
+      // 文本分析出的行业自动选中（用户手动改过就不覆盖）
+      if(!state.industryTouched && state.analysis.industry!=='other'){
+        state.industry=state.analysis.industry;
+        $('industry').value=state.industry;
+      }
+      // 三个轴：仅在用户没手动动过轴的时候跟随文本
+      if(!state.axesTouched){
+        for(const k of ['warm','energy','refine']){
+          state.axes[k]=state.analysis[k];
+          const el=$('ax'+k[0].toUpperCase()+k.slice(1));
+          if(el)el.value=Math.round(state.analysis[k]*100);
+          const vl=$('v'+k[0].toUpperCase()+k.slice(1));
+          if(vl)vl.textContent=state.analysis[k].toFixed(2);
+        }
+      }
+    } else if(!state.analysis){
+      state.analysis=analyzeText('');
+    }
+    render();
+  });
+}
+
+$('brief').addEventListener('input',e=>{
+  state.brief=e.target.value;
+  update(true);
+  renderKws(state.analysis);
+});
+
+$('sampleBtns').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sample]');
+  if(!b)return;
+  const s=SAMPLES[+b.dataset.sample];
+  $('brief').value=s.text;
+  state.brief=s.text;
+  state.axesTouched=false;
+  state.industryTouched=false;
+  $('industry').value='';
+  update(true);
+  renderKws(state.analysis);
+  // 示例自动解锁轴跟随
+  $('autoColor').checked=true;
+  state.autoColor=true;
+  toggleColorRow();
+  render();
+});
+
+/* ---------------- 三个轴 ---------------- */
+['Warm','Energy','Refine'].forEach(n=>{
+  const el=$('ax'+n),vl=$('v'+n);
+  el.addEventListener('input',()=>{
+    const v=+el.value/100;
+    state.axes[n.toLowerCase()]=v;
+    vl.textContent=v.toFixed(2);
+    state.axesTouched=true;
+    update();
+  });
+});
+
+/* ---------------- 行业 / 场景 ---------------- */
+$('industry').addEventListener('change',e=>{
+  state.industry=e.target.value;
+  state.industryTouched=true;
+  state.axesTouched=true;
+  update();
+});
+
+$('scenes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sc]');
+  if(!b)return;
+  state.scene=b.dataset.sc;
+  [...$('scenes').children].forEach(x=>x.classList.toggle('on',x===b));
+  update();
+});
+
+/* ---------------- 颜色 ---------------- */
+function toggleColorRow(){
+  const off=!state.autoColor;
+  $('colorRow').style.opacity=off?'0.45':'1';
+  $('colorRow').style.pointerEvents=off?'none':'auto';
+}
+$('autoColor').addEventListener('change',e=>{
+  state.autoColor=e.target.checked;
+  toggleColorRow();
+  update();
+});
+$('colorInput').addEventListener('input',e=>{
+  state.brand=e.target.value.toUpperCase();
+  $('hexInput').value=state.brand;
+  update();
+});
+$('hexInput').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  if(/^#?[0-9a-fA-F]{6}$/.test(v)){
+    state.brand='#'+v.replace('#','').toUpperCase();
+    $('colorInput').value=state.brand.toLowerCase();
+    update();
+  }
+});
+$('hexInput').addEventListener('blur',e=>{e.target.value=state.brand;});
+
+/* 图片取色 */
+$('pickImg').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',e=>{
+  const f=e.target.files?.[0];
+  if(!f)return;
+  const img=new Image();
+  img.onload=()=>{
+    const S=110,c=document.createElement('canvas');
+    const sc=Math.min(S/img.width,S/img.height,1);
+    c.width=Math.max(1,Math.round(img.width*sc));
+    c.height=Math.max(1,Math.round(img.height*sc));
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0,c.width,c.height);
+    const d=ctx.getImageData(0,0,c.width,c.height).data;
+    const pts=[];
+    for(let i=0;i<d.length;i+=4){
+      if(d[i+3]<200)continue;
+      const o=rgbToOklch(d[i],d[i+1],d[i+2]);
+      if(o.L>0.93||o.L<0.14||o.C<0.035)continue;
+      pts.push([d[i],d[i+1],d[i+2]]);
+    }
+    if(!pts.length){
+      $('status').textContent='图片里没找到可用色';
+      return;
+    }
+    const K=Math.min(6,pts.length);
+    let cs=[];
+    for(let i=0;i<K;i++)cs.push(pts[Math.floor(i*pts.length/K)].slice());
+    for(let it=0;it<12;it++){
+      const bk=Array.from({length:K},()=>[]);
+      for(const p of pts){
+        let bi=0,bd=Infinity;
+        for(let j=0;j<K;j++){
+          const q=cs[j];
+          const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;
+          if(dd<bd){bd=dd;bi=j;}
+        }
+        bk[bi].push(p);
+      }
+      cs=bk.map((b,j)=>b.length?[0,1,2].map(ch=>b.reduce((s,p)=>s+p[ch],0)/b.length):cs[j]);
+    }
+    let best=null,bs=-1;
+    cs.forEach(cl=>{
+      const o=rgbToOklch(...cl);
+      const n=pts.filter(p=>(p[0]-cl[0])**2+(p[1]-cl[1])**2+(p[2]-cl[2])**2<900).length;
+      const score=n*(0.35+o.C*5);
+      if(score>bs&&o.C>0.04){bs=score;best=cl;}
+    });
+    if(best){
+      $('autoColor').checked=false;
+      state.autoColor=false;
+      toggleColorRow();
+      state.brand=rgbToHex(best);
+      $('hexInput').value=state.brand;
+      $('colorInput').value=state.brand.toLowerCase();
+      update();
+      $('status').textContent='已提取 '+state.brand;
+      $('status').classList.add('done');
+    }
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror=()=>{$('status').textContent='图片读取失败';};
+  img.src=URL.createObjectURL(f);
+  e.target.value='';
+});
+
+/* ---------------- 推导说明折叠 ---------------- */
+$('ratHead').addEventListener('click',()=>$('rat').classList.toggle('collapsed'));
+
+/* ---------------- Tab ---------------- */
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab');
+  if(tab){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));
+    document.querySelectorAll('.panel').forEach(p=>
+      p.classList.toggle('on',p.id==='p-'+tab.dataset.p));
+    return;
+  }
+  const ex=e.target.closest('.ex-t');
+  if(ex){
+    state.exportKey=ex.dataset.ex;
+    renderExport(state.tokens);
+    return;
+  }
+  const r=e.target.closest('.ri2');
+  if(r){
+    navigator.clipboard?.writeText(r.dataset.hex).then(()=>{
+      const old=$('status').textContent;
+      $('status').textContent='已复制 '+r.dataset.hex;
+      $('status').classList.add('done');
+      setTimeout(()=>{
+        $('status').textContent=old;
+        $('status').classList.remove('done');
+      },1200);
+    });
+  }
+});
+
+/* ---------------- 顶栏 ---------------- */
+$('demoBtn').addEventListener('click',()=>{
+  const s=SAMPLES[0];
+  $('brief').value=s.text;
+  state.brief=s.text;
+  state.axesTouched=false;
+  state.industryTouched=false;
+  update(true);
+  renderKws(state.analysis);
+});
+
+$('goExport').addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>
+    x.classList.toggle('on',x.dataset.p==='export'));
+  document.querySelectorAll('.panel').forEach(p=>
+    p.classList.toggle('on',p.id==='p-export'));
+  $('status').textContent='可下载了';
+  $('status').classList.add('done');
+});
+
+$('copyBtn').addEventListener('click',async()=>{
+  const code=$('exCode').textContent;
+  try{
+    await navigator.clipboard.writeText(code);
+    $('copyBtn').textContent='已复制';
+  }catch{
+    const ta=document.createElement('textarea');
+    ta.value=code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    $('copyBtn').textContent='已复制';
+  }
+  setTimeout(()=>$('copyBtn').textContent='复制',1400);
+});
+
+$('dlBtn').addEventListener('click',()=>{
+  const ext={tokens:'json',css:'css',tailwind:'js',figma:'json',spec:'md',rules:'md'};
+  const names={tokens:'tokens',css:'variables',tailwind:'tailwind.config',
+    figma:'figma-variables',spec:'spec',rules:'AI-PROMPT'};
+  const blob=new Blob([$('exCode').textContent],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`${names[state.exportKey]}.${ext[state.exportKey]}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+
+/* ---------------- 启动：预填一个示例 ---------------- */
+(function boot(){
+  const s=SAMPLES[1];
+  $('brief').value=s.text;
+  state.brief=s.text;
+  $('industry').value='other';
+  update(true);
+  renderKws(state.analysis);
+  toggleColorRow();
+})();
+</script>
+</body>
+</html>

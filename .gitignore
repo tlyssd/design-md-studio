@@ -1,0 +1,14 @@
+# 依赖（换机器在 mcp/ 里 npm install 还原）
+node_modules/
+
+# 本地备份
+*.bak-*
+
+# 工作区内部数据
+.workbuddy/
+
+# 实验 / 草稿
+rag-test/
+
+# 系统文件
+.DS_Store

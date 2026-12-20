@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA · 设计系统工作台</title>
+<style>
+  :root{
+    --ink:#191721; --ink2:#4c4857; --ink3:#8a8697; --ink4:#b3aebe;
+    --line:#e9e6f0; --line2:#d9d5e3;
+    --bg:#f8f7fb; --card:#fff;
+    --acc:#6a3cd1; --acc50:#f3eefe; --acc100:#e6dbfd; --acc200:#cfc2f9; --acc700:#552bb0;
+    --ok:#16794a; --ok50:#e7f6ee;
+    --warn:#8f5e10; --warn50:#fcf3e2;
+    --bad:#bb2f2c; --bad50:#fdeceb;
+    --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+    --r:10px;
+    --sbw:236px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--ink);
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    height:100vh;display:flex;overflow:hidden;
+  }
+  button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit;font-size:inherit}
+  a{color:inherit;text-decoration:none}
+
+  /* ============ 侧栏 ============ */
+  .sb{
+    width:var(--sbw);flex:0 0 var(--sbw);background:#fff;
+    border-right:1px solid var(--line);
+    display:flex;flex-direction:column;
+    /* 不设 overflow：导航项已收敛到 11 个，一屏放得下，从根上避免双滚动条 */
+  }
+  .sb-top{padding:16px 14px 12px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:9px}
+  .mark{
+    width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#a06bf5,#d4569b);
+    color:#fff;font-size:12px;font-weight:650;letter-spacing:.02em;
+  }
+  .brand-txt{min-width:0}
+  .brand-txt b{display:block;font-size:13.5px;font-weight:650;letter-spacing:.01em;line-height:1.2}
+  .brand-txt span{display:block;font-size:10.5px;color:var(--ink3);letter-spacing:.04em}
+
+  .sb-nav{flex:1;padding:4px 10px 0;min-height:0}
+  .grp{margin-bottom:18px}
+  .grp-h{
+    font-size:10px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink4);padding:0 8px;margin-bottom:5px;
+  }
+  .nv{
+    display:flex;align-items:center;gap:9px;height:33px;padding:0 9px;border-radius:8px;
+    font-size:13px;color:var(--ink2);transition:background .13s,color .13s;
+    width:100%;text-align:left;position:relative;
+  }
+  .nv:hover{background:#f6f4fa;color:var(--ink)}
+  .nv.on{background:var(--acc50);color:var(--acc);font-weight:600}
+  .nv.on::before{
+    content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:2px;
+    background:var(--acc);border-radius:0 2px 2px 0;
+  }
+  .nv svg{width:15px;height:15px;flex:0 0 15px;stroke-width:1.7;opacity:.82}
+  .nv.on svg{opacity:1}
+  .nv .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nv .dotnew{width:5px;height:5px;border-radius:50%;background:#e0575b;flex:0 0 5px;margin-left:auto}
+  .nv .cnt{
+    font-size:10px;font-family:var(--mono);color:var(--ink4);
+    background:#f4f2f8;padding:1px 5px;border-radius:4px;flex:0 0 auto;
+  }
+  .nv.on .cnt{background:#fff;color:var(--acc)}
+
+  .sb-foot{flex:0 0 auto;padding:10px;border-top:1px solid var(--line)}
+  .ufoot{
+    display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;
+    width:100%;transition:background .13s;
+  }
+  .ufoot:hover{background:#f6f4fa}
+  .ava{
+    width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;
+    background:var(--acc100);color:var(--acc700);font-size:10.5px;font-weight:700;
+  }
+  .ufoot-txt{flex:1;min-width:0;text-align:left}
+  .ufoot-txt b{display:block;font-size:12px;font-weight:600;line-height:1.3;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ufoot-txt span{display:block;font-size:10px;color:var(--ink3);line-height:1.3}
+
+  /* ============ 主区 ============ */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+
+  .top{
+    flex:0 0 auto;height:54px;display:flex;align-items:center;gap:14px;
+    padding:0 22px;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);z-index:8;
+  }
+  .top-t{font-size:14.5px;font-weight:650;letter-spacing:-.01em;flex:0 0 auto}
+  .top-sub{font-size:12px;color:var(--ink3);flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+  .searchbtn{
+    display:flex;align-items:center;gap:7px;height:31px;padding:0 9px 0 10px;
+    border:1px solid var(--line2);border-radius:8px;background:#fff;
+    color:var(--ink3);font-size:12.5px;transition:.15s;width:200px;
+  }
+  .searchbtn:hover{border-color:var(--ink4);color:var(--ink2)}
+  .searchbtn svg{width:13px;height:13px;flex:0 0 13px}
+  .searchbtn .ph{flex:1;text-align:left}
+  .kbd{
+    font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;
+    background:#f4f2f8;color:var(--ink3);border:1px solid var(--line);flex:0 0 auto;
+  }
+
+  /* 顶栏只留两种形态：图标按钮（圆形 34px）+ 主行动按钮（胶囊） */
+  .icb{
+    width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;
+    color:var(--ink2);transition:background .14s,color .14s;
+  }
+  .icb:hover{background:#f4f2f8;color:var(--ink)}
+  .icb svg{width:15px;height:15px;stroke-width:1.8}
+  .cta{
+    height:31px;padding:0 14px;border-radius:8px;background:var(--acc);color:#fff;
+    font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+    transition:.15s;white-space:nowrap;
+  }
+  .cta:hover{background:var(--acc700)}
+  .cta svg{width:13px;height:13px;stroke-width:2.2}
+
+  /* 内容区：唯一纵向滚动条，顶部留足内边距，杜绝裁切 */
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px 22px 56px}
+  .scroll::-webkit-scrollbar{width:10px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:3px solid var(--bg)}
+  .inner{max-width:1080px;margin:0 auto}
+
+  /* ============ Hero ============ */
+  .hero{
+    display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:22px;
+    margin-bottom:22px;align-items:stretch;
+  }
+  @media(max-width:1180px){ .hero{grid-template-columns:1fr} }
+  .hero-l{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 26px 24px;
+    display:flex;flex-direction:column;position:relative;overflow:hidden;
+  }
+  .hero-l::after{
+    content:"";position:absolute;right:-56px;top:-56px;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle,rgba(160,107,245,.13),rgba(212,86,155,.05) 62%,transparent 72%);
+    pointer-events:none;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;
+    letter-spacing:.03em;color:var(--acc);background:var(--acc50);
+    padding:3px 9px;border-radius:20px;margin-bottom:13px;width:fit-content;
+  }
+  .pill i{width:5px;height:5px;border-radius:50%;background:var(--acc);font-style:normal}
+  .hero-h{
+    font-size:26px;line-height:1.28;font-weight:680;letter-spacing:-.025em;
+    margin-bottom:9px;max-width:16em;
+  }
+  .hero-h em{
+    font-style:normal;
+    background:linear-gradient(100deg,#8b5cf6,#d4569b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-p{font-size:13.5px;color:var(--ink2);line-height:1.65;margin-bottom:19px;max-width:32em}
+  .hero-btns{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:auto}
+  .big{
+    height:38px;padding:0 17px;border-radius:9px;font-size:13px;font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .big.pri{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(106,60,209,.28)}
+  .big.pri:hover{background:var(--acc700);transform:translateY(-1px);box-shadow:0 4px 12px rgba(106,60,209,.26)}
+  .big.gh{border:1px solid var(--line2);color:var(--ink2);background:#fff}
+  .big.gh:hover{border-color:var(--ink3);color:var(--ink)}
+  .big svg{width:14px;height:14px;stroke-width:2.1}
+  .hero-note{
+    display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:13px;
+    border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);
+  }
+  .hero-note svg{width:12px;height:12px;flex:0 0 12px;stroke-width:2}
+
+  /* 轮播 */
+  .carousel{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:184px;
+  }
+  .slides{flex:1;position:relative}
+  .slide{
+    position:absolute;inset:0;padding:18px 18px 38px;opacity:0;visibility:hidden;
+    transition:opacity .38s,visibility .38s;display:flex;flex-direction:column;
+  }
+  .slide.on{opacity:1;visibility:visible}
+  .slide-tag{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink4);margin-bottom:9px}
+  .slide-h{font-size:14.5px;font-weight:650;line-height:1.4;margin-bottom:6px;letter-spacing:-.01em}
+  .slide-d{font-size:11.5px;color:var(--ink2);line-height:1.6}
+  /* 用真实色阶填满剩余空间，而不是留白 —— 既是装饰也是内容 */
+  .slide-viz{margin-top:auto;padding-top:14px;display:flex;gap:3px;align-items:flex-end}
+  .slide-viz i{
+    flex:1;border-radius:3px;display:block;transition:height .3s;
+  }
+  .slide-go{
+    display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;
+    color:var(--acc);margin-top:11px;width:fit-content;
+  }
+  .slide-go svg{width:10px;height:10px;stroke-width:2.6}
+  .sw{display:flex;gap:4px;margin-top:12px}
+  .sw i{height:5px;border-radius:3px;display:block;flex:1;transition:.3s}
+  /* 指示点数量绑定数据长度，不再是硬编码 3 个 */
+  .dots{
+    position:absolute;left:0;right:0;bottom:13px;display:flex;justify-content:center;gap:5px;
+  }
+  .dots button{
+    width:5px;height:5px;border-radius:3px;background:var(--line2);transition:.28s;
+  }
+  .dots button.on{width:16px;background:var(--acc)}
+
+  /* ============ 统计 ============ */
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;
+  }
+  @media(max-width:760px){ .stats{grid-template-columns:1fr} }
+  .st{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;
+    /* 数值与标签竖向排列，从结构上避免"88 压在标签上" */
+    display:flex;flex-direction:column;gap:2px;min-width:0;
+  }
+  .st-h{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .st-h svg{width:13px;height:13px;flex:0 0 13px;stroke-width:1.9;color:var(--acc)}
+  .st-h span{font-size:11.5px;color:var(--ink3);font-weight:500;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .st-n{
+    font-size:25px;font-weight:680;letter-spacing:-.03em;line-height:1.1;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+  }
+  .st-n em{font-size:11.5px;font-weight:500;color:var(--ink3);font-style:normal;
+    margin-left:4px;letter-spacing:0}
+  .st-f{font-size:10.5px;color:var(--ink4);margin-top:3px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ============ 区块 ============ */
+  .sec-h{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;
+  }
+  .sec-t{font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+  .sec-t span{font-weight:400;color:var(--ink3);font-size:11.5px;margin-left:7px}
+  .sec-more{font-size:11.5px;color:var(--acc);font-weight:600;display:inline-flex;
+    align-items:center;gap:3px;flex:0 0 auto}
+  .sec-more:hover{color:var(--acc700)}
+  .sec-more svg{width:11px;height:11px;stroke-width:2.4}
+
+  .sec{margin-bottom:26px}
+
+  /* 三步引导 */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  @media(max-width:860px){ .steps{grid-template-columns:1fr} }
+  .step{
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px 15px 14px;
+    position:relative;transition:.16s;
+  }
+  .step:hover{border-color:var(--acc200);box-shadow:0 2px 10px rgba(106,60,209,.06)}
+  .step-n{
+    width:21px;height:21px;border-radius:6px;background:var(--acc50);color:var(--acc);
+    font-size:10.5px;font-weight:700;display:grid;place-items:center;
+    font-family:var(--mono);margin-bottom:9px;
+  }
+  .step-t{font-size:12.5px;font-weight:650;margin-bottom:3px}
+  .step-d{font-size:11px;color:var(--ink3);line-height:1.55}
+  .step-a{
+    position:absolute;right:15px;top:15px;color:var(--line2);font-size:15px;
+    transition:.2s;
+  }
+  .step:hover .step-a{color:var(--acc);transform:translateX(2px)}
+
+  /* 最近生成：空态是设计的一部分，不是"忘了做" */
+  .recent{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .empty{
+    padding:34px 20px;text-align:center;
+  }
+  .empty-ico{
+    width:38px;height:38px;border-radius:10px;background:#f6f4fa;display:grid;
+    place-items:center;margin:0 auto 11px;color:var(--ink4);
+  }
+  .empty-ico svg{width:18px;height:18px;stroke-width:1.6}
+  .empty-t{font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:3px}
+  .empty-d{font-size:11.5px;color:var(--ink3);margin-bottom:13px;line-height:1.55}
+  .empty-b{
+    height:31px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);
+    font-size:12px;font-weight:600;color:var(--ink2);background:#fff;transition:.15s;
+    display:inline-flex;align-items:center;gap:5px;
+    white-space:nowrap;      /* 防止「生成第一份」被挤成三行 */
+    flex:0 0 auto;
+  }
+  .empty-b:hover{border-color:var(--acc);color:var(--acc);background:var(--acc50)}
+  .empty-b svg{width:12px;height:12px;flex:0 0 12px;stroke-width:2.4}
+
+  /* 组件预览条 */
+  .compstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+  @media(max-width:900px){ .compstrip{grid-template-columns:repeat(3,1fr)} }
+  @media(max-width:560px){ .compstrip{grid-template-columns:repeat(2,1fr)} }
+  .cp{
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 10px;
+    text-align:center;transition:.16s;
+  }
+  .cp:hover{border-color:var(--acc200);transform:translateY(-1px)}
+  .cp-v{height:26px;display:grid;place-items:center;margin-bottom:7px}
+  .cp-n{font-size:10.5px;color:var(--ink3);font-family:var(--mono)}
+
+  /* ============ 命令面板 ============ */
+  .mask{
+    position:fixed;inset:0;background:rgba(25,23,33,.34);backdrop-filter:blur(3px);
+    z-index:100;display:none;align-items:flex-start;justify-content:center;padding-top:13vh;
+  }
+  .mask.on{display:flex}
+  .cmdk{
+    width:min(500px,92vw);background:#fff;border-radius:13px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(25,23,33,.2),0 2px 8px rgba(25,23,33,.09);
+    animation:cmdin .16s ease-out;
+  }
+  @keyframes cmdin{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+  .cmdk-in{
+    display:flex;align-items:center;gap:9px;padding:13px 15px;border-bottom:1px solid var(--line);
+  }
+  .cmdk-in svg{width:15px;height:15px;flex:0 0 15px;color:var(--ink3);stroke-width:2}
+  .cmdk-in input{
+    flex:1;border:none;outline:none;font-size:13.5px;color:var(--ink);background:none;min-width:0;
+  }
+  .cmdk-in input::placeholder{color:var(--ink4)}
+  .cmdk-list{max-height:320px;overflow-y:auto;padding:6px}
+  .cmdk-list::-webkit-scrollbar{width:8px}
+  .cmdk-list::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px;border:2px solid #fff}
+  .cmdk-g{
+    font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink4);padding:8px 9px 4px;
+  }
+  .cmd{
+    display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;
+    width:100%;text-align:left;font-size:12.5px;color:var(--ink2);transition:.1s;
+  }
+  .cmd:hover,.cmd.sel{background:var(--acc50);color:var(--acc)}
+  .cmd svg{width:14px;height:14px;flex:0 0 14px;stroke-width:1.8;opacity:.85}
+  .cmd .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmd .k{font-family:var(--mono);font-size:9.5px;color:var(--ink4)}
+  .cmd.sel .k{color:var(--acc)}
+  .cmdk-f{
+    padding:7px 13px;border-top:1px solid var(--line);display:flex;gap:12px;
+    font-size:10.5px;color:var(--ink4);background:#fbfaff;
+  }
+  .cmdk-f span{display:flex;align-items:center;gap:4px}
+  .cmdk-none{padding:22px 14px;text-align:center;font-size:12px;color:var(--ink3)}
+
+  /* ============ 响应式 ============ */
+  @media(max-width:860px){
+    body{height:auto;overflow:auto;display:block}
+    .sb{width:100%;flex:none;border-right:none;border-bottom:1px solid var(--line)}
+    .sb-nav{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+    .grp{margin-bottom:0;flex:0 0 auto}
+    .grp-h{white-space:nowrap}
+    .sb-foot{display:none}
+    .main{overflow:visible}
+    .scroll{overflow:visible;height:auto;padding:18px 15px 40px}
+    .top{padding:0 15px}
+    .searchbtn{width:auto}
+    .searchbtn .ph{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 侧栏：9 项平铺收敛为 4 组 11 项 ============ -->
+<aside class="sb">
+  <div class="sb-top">
+    <div class="brand">
+      <div class="mark">A</div>
+      <div class="brand-txt">
+        <b>AURORA</b>
+        <span>设计系统工作台</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sb-nav" id="nav"></nav>
+
+  <div class="sb-foot">
+    <button class="ufoot">
+      <div class="ava">陈</div>
+      <div class="ufoot-txt">
+        <b>陈静</b>
+        <span>设计系统组</span>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" style="color:var(--ink4);flex:0 0 13px">
+        <path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="top-t">工作台</div>
+    <div class="top-sub" id="topSub"></div>
+    <div class="top-r">
+      <button class="searchbtn" id="openCmdk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="ph">搜索或跳转</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icb" title="主题" id="themeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      </button>
+      <button class="icb" title="通知" style="position:relative">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <i style="position:absolute;top:7px;right:8px;width:5px;height:5px;border-radius:50%;
+          background:#e0575b;border:1.5px solid #fff;display:block"></i>
+      </button>
+      <!-- 全站只保留一个主行动按钮，形态统一为胶囊 -->
+      <a class="cta" href="./spec-studio.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M3 12h18"/></svg>
+        生成规范
+      </a>
+    </div>
+  </header>
+
+  <div class="scroll">
+    <div class="inner">
+
+      <!-- Hero：主 CTA 从"浏览"换成"生成" -->
+      <section class="hero">
+        <div class="hero-l">
+          <span class="pill"><i></i>无需设计基础</span>
+          <h1 class="hero-h">一句话描述你的品牌<br>直接得到一套<em>能用的 UI 规范</em></h1>
+          <p class="hero-p">
+            填一个品牌色，或者粘一段品牌介绍。色阶、字阶、间距、组件、无障碍校验全部自动派生，导出即用。
+          </p>
+          <div class="hero-btns">
+            <a class="big pri" href="./spec-studio.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18M3 12h18"/></svg>
+              一键生成 UI 规范
+            </a>
+            <a class="big gh" href="#" id="browseBtn">
+              浏览设计系统
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+          <div class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/></svg>
+            生成后可继续对话微调，每一步都能撤销
+          </div>
+        </div>
+
+        <div class="carousel">
+          <div class="slides" id="slides"></div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </section>
+
+      <!-- 统计：全部来自同一数据源，不再手写常量 -->
+      <section class="stats" id="stats"></section>
+
+      <!-- 三步引导 -->
+      <section class="sec">
+        <div class="sec-h">
+          <div class="sec-t">三步得到你的规范<span>平均 40 秒</span></div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-n">1</div>
+            <div class="step-t">给品牌色或文案</div>
+            <div class="step-d">手填十六进制、上传 logo，或粘一段品牌介绍让它自己读</div>
+            <div class="step-a">→</div>
+          </div>
+          <div class="step">
+            <div class="step-n">2</div>
+            <div class="step-t">选行业与场景</div>
+            <div class="step-d">行业决定配色惯例，场景决定字号基准与信息密度</div>
+            <div class="step-a">→</div>
+          </div>
+          <div class="step">
+            <div class="step-n">3</div>
+            <div class="step-t">导出六份产物</div>
+            <div class="step-d">tokens / CSS / Tailwind / Figma / 规范文档 / AI 提示词</div>
+            <div class="step-a">→</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 最近生成：这里是空态，不是没做 -->
+      <section class="sec">
+        <div class="sec-h">
+          <div class="sec-t">最近生成<span id="recentN"></span></div>
+        </div>
+        <div class="recent" id="recent"></div>
+      </section>
+
+      <!-- 组件库 -->
+      <section class="sec" style="margin-bottom:0">
+        <div class="sec-h">
+          <div class="sec-t">组件库<span id="compN"></span></div>
+          <a class="sec-more" href="./spec-studio.html">
+            进入生成器
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="compstrip" id="compstrip"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- 命令面板 -->
+<div class="mask" id="mask">
+  <div class="cmdk">
+    <div class="cmdk-in">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="cmdkInput" placeholder="搜索组件、规范，或输入动作…" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-f">
+      <span><span class="kbd">↑↓</span> 选择</span>
+      <span><span class="kbd">↵</span> 打开</span>
+      <span><span class="kbd">esc</span> 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   单一数据源
+   原版最大的问题是首页说 42 个组件、设计系统页说 765 个。
+   这里所有数字都从 COMPONENTS / TOKENS / PROJECTS 三处算出来，
+   页面任何地方都只读这些派生值，不再手写常量。
+   ============================================================ */
+const DATA = {
+  brand: 'AURORA',
+  /* Token 数量的唯一口径。
+     这里的每一项都对应生成器里真实产出的组：
+     品牌 11 级 + 中性 11 级 + 语义 4 组×4 值 + 别名 16 + 字阶 9×3 属性
+     + 间距 12 + 圆角 6 + 投影 5 + 动效 4×2（时长+缓动）
+     改动任何一个数值前，先确认生成器那边同步改了，否则又会出现"两个数"。 */
+  TOKEN_GROUPS: [
+    {k:'brand',  n:11, d:'品牌色阶'},
+    {k:'neutral',n:11, d:'中性色阶'},
+    {k:'semantic',n:4*4,d:'语义色'},
+    {k:'alias',  n:16, d:'别名层'},
+    {k:'type',   n:9*3,d:'字阶（字号/行高/字距）'},
+    {k:'space',  n:12, d:'间距'},
+    {k:'radius', n:6,  d:'圆角'},
+    {k:'shadow', n:5,  d:'投影'},
+    {k:'motion', n:4*2,d:'动效（时长/缓动）'}
+  ],
+  get tokens(){ return this.TOKEN_GROUPS.reduce((s,g)=>s+g.n,0); },
+  components: [
+    {id:'button',  name:'按钮',    variants:['主要','次要','文字','禁用'], cat:'action'},
+    {id:'input',   name:'输入框',  variants:['默认','聚焦','错误','禁用'], cat:'input'},
+    {id:'select',  name:'下拉菜单',variants:['单选','多选','搜索'],        cat:'input'},
+    {id:'tabs',    name:'标签页',  variants:['下划线','胶囊','分段'],      cat:'nav'},
+    {id:'switch',  name:'开关',    variants:['开','关','禁用'],            cat:'input'},
+    {id:'card',    name:'卡片',    variants:['基础','可点','带图'],        cat:'display'}
+  ],
+  specs: [
+    {id:'color',   name:'色彩规范', rev:'v2.1'},
+    {id:'type',    name:'字体规范', rev:'v2.1'},
+    {id:'space',   name:'间距规范', rev:'v2.0'},
+    {id:'radius',  name:'圆角与投影',rev:'v2.0'},
+    {id:'a11y',    name:'无障碍',   rev:'v2.1'},
+    {id:'motion',  name:'动效规范', rev:'v1.3'}
+  ],
+  projects: [
+    {id:'p1', name:'AURORA 官网改版', status:'进行中'},
+    {id:'p2', name:'移动端 App 2.0',  status:'进行中'},
+    {id:'p3', name:'数据看板',        status:'已完成'},
+    {id:'p4', name:'组件文档站',      status:'进行中'}
+  ],
+  generated: []   // 用户在生成器里的产出，接后端后从接口读；现在为空态
+};
+
+/* 全部派生，供页面任意位置引用 */
+const STATS = {
+  components: DATA.components.length,
+  variants:   DATA.components.reduce((s,c)=>s+c.variants.length,0),
+  specs:      DATA.specs.length,
+  tokens:     DATA.tokens,
+  projects:   DATA.projects.length,
+  active:     DATA.projects.filter(p=>p.status==='进行中').length
+};
+
+const NAVS=[
+  {g:'概览', items:[
+    {t:'工作台',   ic:'home',  href:'#', cur:true},
+    {t:'个人中心', ic:'user',  href:'#'}
+  ]},
+  {g:'设计系统', items:[
+    {t:'设计规范', ic:'spec',  href:'#', cnt:STATS.specs},
+    {t:'组件库',   ic:'comp',  href:'#', cnt:STATS.components},
+    {t:'Token 管理',ic:'token',href:'#'}
+  ]},
+  {g:'内容', items:[
+    {t:'文档中心', ic:'doc',   href:'#'},
+    {t:'学习与课程',ic:'learn',href:'#'}   // 原来「学习」「课程」两项合并
+  ]},
+  {g:'协作', items:[
+    {t:'AI 助手',  ic:'ai',    href:'#', isNew:true},
+    {t:'作品模板', ic:'tpl',   href:'#'},
+    {t:'项目看板', ic:'board', href:'#', cnt:STATS.active}
+  ]}
+];
+
+const ICONS={
+  home:'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',
+  user:'M20 21a8 8 0 10-16 0M12 11a4 4 0 100-8 4 4 0 000 8',
+  spec:'M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V9M9 3h6l6 6v0M9 3v6h6',
+  comp:'M12 2l9 5v10l-9 5-9-5V7zM12 12l9-5M12 12v10M12 12L3 7',
+  token:'M4 7h16M4 12h16M4 17h10',
+  doc:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 13h6M9 17h4',
+  learn:'M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 3 3 6 3s6-2 6-3v-5',
+  ai:'M12 3v2M12 19v2M5 12H3M21 12h-2M7 7L5.5 5.5M17 17l1.5 1.5M17 7l1.5-1.5M7 17l-1.5 1.5M12 8a4 4 0 100 8 4 4 0 000-8',
+  tpl:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  board:'M4 4h16v4H4zM4 11h7v9H4zM13 11h7v9h-7z',
+  plus:'M12 3v18M3 12h18',
+  search:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-3.5-3.5',
+  arrow:'M9 6l6 6-6 6',
+  sparkle:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+  grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  sun:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 2v1M12 21v1M4 12H3M21 12h-1'
+};
+
+const svg=(k,cls='')=>{
+  const d=ICONS[k]||ICONS.grid;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}">
+    <path d="${d}"/></svg>`;
+};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- 侧栏 ---------------- */
+$('nav').innerHTML=NAVS.map(g=>`
+  <div class="grp">
+    <div class="grp-h">${g.g}</div>
+    ${g.items.map(it=>`
+      <a class="nv ${it.cur?'on':''}" href="${it.href}">
+        ${svg(it.ic)}
+        <span class="lb">${esc(it.t)}</span>
+        ${it.cnt!=null?`<span class="cnt">${it.cnt}</span>`:''}
+        ${it.isNew?'<span class="dotnew"></span>':''}
+      </a>`).join('')}
+  </div>`).join('');
+
+/* ---------------- Hero 轮播：指示点数量绑定数据 ---------------- */
+const SLIDES=[
+  {tag:'新功能', h:'对话式规范生成', d:'说一句「圆角小一点」就能改，每步可撤销。',
+   link:'./spec-studio.html', cta:'试试', viz:'ramp'},
+  {tag:'组件更新', h:`${STATS.components} 个组件 · ${STATS.variants} 个变体`, d:'全部支持暗色模式与键盘操作，Props 与 Figma 变量同步。',
+   link:'./spec-studio.html', cta:'看组件', viz:'blocks'},
+  {tag:'导出', h:'六份产物一次生成', d:'tokens / CSS / Tailwind / Figma / 文档 / AI 提示词。',
+   link:'./spec-studio.html', cta:'看产物', viz:'list'}
+];
+
+// 每个 slide 底部配一块与内容相关的真实图形，避免大片留白
+const VIZ={
+  ramp:['#EFE7FD','#DCCCFB','#C4AAF7','#A883F2','#8B5CEC','#7040DC','#5A2FBB','#452392'],
+  blocks:['#F1EBFE','#E3D7FD','#CDBBF9','#B49AF3','#9A75EC'],
+  list:null
+};
+function vizHTML(kind){
+  if(kind==='ramp'){
+    return `<div class="slide-viz">${VIZ.ramp.map((c,i)=>
+      `<i style="height:${12+i*3.4}px;background:${c}"></i>`).join('')}</div>`;
+  }
+  if(kind==='blocks'){
+    return `<div class="slide-viz" style="gap:5px">${VIZ.blocks.map((c,i)=>
+      `<i style="height:${18+i*4}px;background:${c};border-radius:4px"></i>`).join('')}</div>`;
+  }
+  // list：画三条像产物清单的线
+  return `<div class="slide-viz" style="flex-direction:column;gap:6px;align-items:stretch">
+    ${['tokens.json','variables.css','AI-PROMPT.md'].map((t,i)=>`
+      <i style="height:auto;background:#F4F1FA;border-radius:5px;padding:5px 8px;
+        font-size:9.5px;font-family:var(--mono);color:#8a8697;
+        display:flex;justify-content:space-between;align-items:center">
+        <span>${t}</span><span style="color:#b3aebe">✓</span></i>`).join('')}
+  </div>`;
+}
+
+$('slides').innerHTML=SLIDES.map((s,i)=>`
+  <div class="slide ${i===0?'on':''}" data-i="${i}">
+    <div class="slide-tag">${esc(s.tag)}</div>
+    <div class="slide-h">${esc(s.h)}</div>
+    <div class="slide-d">${esc(s.d)}</div>
+    ${vizHTML(s.viz)}
+    <a class="slide-go" href="${s.link}">${esc(s.cta)}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6l6 6-6 6"/></svg></a>
+  </div>`).join('');
+$('dots').innerHTML=SLIDES.map((_,i)=>
+  `<button class="${i===0?'on':''}" data-d="${i}" aria-label="第 ${i+1} 页"></button>`).join('');
+
+let curSlide=0,timer=null;
+function goSlide(i){
+  curSlide=(i+SLIDES.length)%SLIDES.length;
+  document.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===curSlide));
+  document.querySelectorAll('#dots button').forEach((el,k)=>el.classList.toggle('on',k===curSlide));
+}
+function autoPlay(){
+  clearInterval(timer);
+  timer=setInterval(()=>goSlide(curSlide+1),5200);
+}
+document.querySelectorAll('#dots button').forEach(b=>{
+  b.addEventListener('click',()=>{goSlide(+b.dataset.d);autoPlay();});
+});
+autoPlay();
+
+/* ---------------- 统计卡：数值与标签分行 ---------------- */
+$('stats').innerHTML=[
+  {ic:'comp',  lb:'组件资产',   n:STATS.components, u:'个', f:`${STATS.variants} 个变体 · 全部已发布`},
+  {ic:'token', lb:'设计 Token', n:STATS.tokens,     u:'项', f:`覆盖色彩、字阶、间距、动效`},
+  {ic:'board', lb:'进行中项目', n:STATS.active,     u:'个', f:`共 ${STATS.projects} 个项目`}
+].map(s=>`
+  <div class="st">
+    <div class="st-h">${svg(s.ic)}<span>${esc(s.lb)}</span></div>
+    <div class="st-n">${s.n}<em>${s.u}</em></div>
+    <div class="st-f">${esc(s.f)}</div>
+  </div>`).join('');
+
+/* ---------------- 最近生成：空态要设计，不能留白 ---------------- */
+$('recentN').textContent=DATA.generated.length?`${DATA.generated.length} 份`:'';
+if(!DATA.generated.length){
+  $('recent').innerHTML=`
+    <div class="empty">
+      <div class="empty-ico">${svg('sparkle')}</div>
+      <div class="empty-t">还没有生成过规范</div>
+      <div class="empty-d">生成一次试试 —— 填个品牌色，40 秒就能看到完整规范</div>
+      <a class="empty-b" href="./spec-studio.html">
+        ${svg('plus')} 生成第一份
+      </a>
+    </div>`;
+}else{
+  $('recent').innerHTML=DATA.generated.map(g=>`
+    <div class="nv" style="height:auto;padding:11px 14px;border-bottom:1px solid var(--line)">
+      <span>${esc(g.name)}</span>
+      <span class="cnt">${esc(g.when)}</span>
+    </div>`).join('');
+}
+
+/* ---------------- 组件条 ---------------- */
+$('compN').textContent=`${STATS.components} 个 · ${STATS.variants} 个变体`;
+const PREVIEWS={
+  button:'<span style="display:inline-block;padding:3px 9px;border-radius:5px;background:#6a3cd1;color:#fff;font-size:9px;font-weight:600">按钮</span>',
+  input:'<span style="display:inline-block;width:40px;height:15px;border:1px solid #d9d5e3;border-radius:4px;background:#fff"></span>',
+  select:'<span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#8a8697">选择<span style="font-size:7px">▾</span></span>',
+  tabs:'<span style="display:inline-flex;gap:6px;font-size:9px"><b style="color:#6a3cd1;border-bottom:1.5px solid #6a3cd1;padding-bottom:1px">A</b><span style="color:#b3aebe">B</span></span>',
+  switch:'<span style="display:inline-block;width:23px;height:13px;border-radius:7px;background:#6a3cd1;position:relative"><i style="position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#fff"></i></span>',
+  card:'<span style="display:inline-block;width:28px;height:18px;border:1px solid #d9d5e3;border-radius:4px;background:#fff"></span>'
+};
+$('compstrip').innerHTML=DATA.components.map(c=>`
+  <a class="cp" href="./spec-studio.html">
+    <div class="cp-v">${PREVIEWS[c.id]||''}</div>
+    <div class="cp-n">${esc(c.id)}</div>
+  </a>`).join('');
+
+$('topSub').textContent=`${STATS.components} 个组件 · ${STATS.tokens} 个 Token · ${STATS.active} 个项目进行中`;
+
+/* ---------------- 命令面板 ---------------- */
+const CMDS=[
+  {g:'动作', t:'生成 UI 规范', k:'G', ic:'plus',   href:'./spec-studio.html'},
+  {g:'动作', t:'继续上次的规范', k:'',  ic:'sparkle',href:'./spec-studio.html'},
+  {g:'动作', t:'浏览设计规范', k:'',  ic:'spec',   href:'#'},
+  {g:'动作', t:'导出 Token',   k:'',  ic:'token',  href:'#'},
+  ...DATA.components.map(c=>({g:'组件', t:c.name, k:c.id, ic:'comp', href:'./spec-studio.html'})),
+  ...DATA.specs.map(s=>({g:'规范', t:s.name, k:s.rev, ic:'spec', href:'#'})),
+  ...DATA.projects.map(p=>({g:'项目', t:p.name, k:p.status, ic:'board', href:'#'}))
+];
+
+let cmdSel=0,cmdFiltered=CMDS;
+
+function renderCmds(q){
+  q=(q||'').trim().toLowerCase();
+  cmdFiltered=q?CMDS.filter(c=>
+    c.t.toLowerCase().includes(q)||c.k.toLowerCase().includes(q)||c.g.includes(q)
+  ):CMDS;
+  cmdSel=0;
+  if(!cmdFiltered.length){
+    $('cmdkList').innerHTML='<div class="cmdk-none">没找到匹配项，换个词试试</div>';
+    return;
+  }
+  const groups={};
+  cmdFiltered.forEach(c=>{(groups[c.g]=groups[c.g]||[]).push(c);});
+  let html='';
+  for(const [g,items] of Object.entries(groups)){
+    html+=`<div class="cmdk-g">${g}</div>`;
+    items.forEach(c=>{
+      const idx=cmdFiltered.indexOf(c);
+      html+=`<button class="cmd ${idx===cmdSel?'sel':''}" data-i="${idx}">
+        ${svg(c.ic)}<span class="t">${esc(c.t)}</span>
+        ${c.k?`<span class="k">${esc(c.k)}</span>`:''}</button>`;
+    });
+  }
+  $('cmdkList').innerHTML=html;
+}
+
+function openCmdk(){
+  $('mask').classList.add('on');
+  $('cmdkInput').value='';
+  renderCmds('');
+  setTimeout(()=>$('cmdkInput').focus(),30);
+}
+function closeCmdk(){ $('mask').classList.remove('on'); }
+function runCmd(i){
+  const c=cmdFiltered[i];
+  if(!c)return;
+  closeCmdk();
+  if(c.href&&c.href!=='#'){ location.href=c.href; }
+}
+
+$('openCmdk').addEventListener('click',openCmdk);
+$('mask').addEventListener('click',e=>{ if(e.target===$('mask'))closeCmdk(); });
+$('cmdkInput').addEventListener('input',e=>renderCmds(e.target.value));
+$('cmdkInput').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeCmdk(); return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const n=cmdFiltered.length;
+    if(!n)return;
+    cmdSel=(cmdSel+(e.key==='ArrowDown'?1:-1)+n)%n;
+    renderCmds($('cmdkInput').value);
+    const sel=document.querySelector('.cmd.sel');
+    sel?.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if(e.key==='Enter'){ e.preventDefault(); runCmd(cmdSel); }
+});
+$('cmdkList').addEventListener('click',e=>{
+  const b=e.target.closest('.cmd');
+  if(b)runCmd(+b.dataset.i);
+});
+
+/* 全局 ⌘K / Ctrl+K */
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault();
+    $('mask').classList.contains('on')?closeCmdk():openCmdk();
+  }
+  if(e.key==='Escape')closeCmdk();
+});
+
+$('themeBtn').addEventListener('click',()=>{
+  // 占位：真实实现走设计系统的 token 切换
+  document.body.style.transition='filter .2s';
+  const on=document.body.dataset.dark==='1';
+  document.body.dataset.dark=on?'0':'1';
+  document.body.style.filter=on?'':'invert(0.93) hue-rotate(180deg)';
+});
+
+$('browseBtn').addEventListener('click',e=>{
+  e.preventDefault();
+  openCmdk();
+});
+</script>
+</body>
+</html>

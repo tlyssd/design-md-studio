@@ -1,0 +1,218 @@
+/* 金融 · 财税 · 数据看板 — hue 216° chroma 0.099 scale 1.234 */
+
+:root {
+  /* brand */
+  --brand-50: #E0E8EB;
+  --brand-100: #CDDEE3;
+  --brand-200: #AECED6;
+  --brand-300: #89BAC7;
+  --brand-400: #58A3B6;
+  --brand-500: #14879E;
+  --brand-600: #0E6F83;
+  --brand-700: #095969;
+  --brand-800: #054552;
+  --brand-900: #03353F;
+  --brand-950: #01262E;
+
+  /* neutral */
+  --neutral-50: #F6F7F7;
+  --neutral-100: #ECEEEF;
+  --neutral-200: #DBDEDF;
+  --neutral-300: #C6CACB;
+  --neutral-400: #AEB3B4;
+  --neutral-500: #919799;
+  --neutral-600: #787E80;
+  --neutral-700: #606667;
+  --neutral-800: #4B5052;
+  --neutral-900: #3A3E3F;
+  --neutral-950: #2A2D2E;
+
+  /* semantic */
+  --success-bg: #E4FAE9;
+  --success-line: #B6E5C1;
+  --success-solid: #359055;
+  --success-text: #006832;
+  --warning-bg: #FCF2E3;
+  --warning-line: #F0D2A4;
+  --warning-solid: #9F7322;
+  --warning-text: #724E00;
+  --danger-bg: #FCF0EF;
+  --danger-line: #F4CCC7;
+  --danger-solid: #CD4941;
+  --danger-text: #922F29;
+  --info-bg: #E6F7FC;
+  --info-line: #A4E3F3;
+  --info-solid: #1B8AA1;
+  --info-text: #006072;
+
+  /* alias layer — components reference only this */
+  --bg-canvas: #F6F7F7;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #ECEEEF;
+  --bg-inverse: #2A2D2E;
+  --text-primary: #2A2D2E;
+  --text-secondary: #4B5052;
+  --text-tertiary: #606667;
+  --text-inverse: #FFFFFF;
+  --text-brand: #095969;
+  --border-default: #DBDEDF;
+  --border-strong: #AEB3B4;
+  --border-brand: #58A3B6;
+  --action-primary: #0E6F83;
+  --action-primary-hover: #095969;
+  --action-primary-on: #FFFFFF;
+  --focus-ring: #58A3B6;
+
+  /* type */
+  --font-xs-size: 11px;
+  --font-xs-lh: 1.51;
+  --font-xs-ls: 0em;
+  --font-sm-size: 12px;
+  --font-sm-lh: 1.56;
+  --font-sm-ls: 0em;
+  --font-base-size: 13px;
+  --font-base-lh: 1.56;
+  --font-base-ls: 0em;
+  --font-lg-size: 14px;
+  --font-lg-lh: 1.56;
+  --font-lg-ls: 0em;
+  --font-xl-size: 16px;
+  --font-xl-lh: 1.29;
+  --font-xl-ls: -0.012em;
+  --font-2xl-size: 20px;
+  --font-2xl-lh: 1.29;
+  --font-2xl-ls: -0.012em;
+  --font-3xl-size: 24px;
+  --font-3xl-lh: 1.15;
+  --font-3xl-ls: -0.022em;
+  --font-4xl-size: 30px;
+  --font-4xl-lh: 1.15;
+  --font-4xl-ls: -0.022em;
+  --font-5xl-size: 37px;
+  --font-5xl-lh: 1.15;
+  --font-5xl-ls: -0.022em;
+
+  /* spacing */
+  --space-0: 0px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+
+  /* radius */
+  --radius-none: 0px;
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 25px;
+  --radius-full: 9999px;
+
+  /* shadow */
+  --shadow-xs: 0 1px 3px rgba(42,45,46,0.029);
+  --shadow-sm: 0 2px 5px rgba(42,45,46,0.038);
+  --shadow-md: 0 5px 13px rgba(42,45,46,0.054);
+  --shadow-lg: 0 9px 23px rgba(42,45,46,0.064);
+  --shadow-xl: 0 15px 38px rgba(42,45,46,0.083);
+
+  /* motion */
+  --motion-instant-dur: 90ms;
+  --motion-instant-ease: cubic-bezier(0.4,0,1,1);
+  --motion-fast-dur: 158ms;
+  --motion-fast-ease: cubic-bezier(0.2,0,0.2,1);
+  --motion-base-dur: 248ms;
+  --motion-base-ease: cubic-bezier(0.2,0.8,0.3,1);
+  --motion-slow-dur: 383ms;
+  --motion-slow-ease: cubic-bezier(0.16,1,0.3,1);
+
+  --grid-cols: 12;
+  --grid-gutter: 24px;
+  --grid-max: 1200px;
+}
+
+/* ── breakpoints ── */
+@media (min-width: 640px) {
+  :root {
+    --grid-cols: 4;
+    --grid-gutter: 16px;
+    --grid-margin: 20px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --grid-cols: 8;
+    --grid-gutter: 20px;
+    --grid-margin: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --grid-cols: 12;
+    --grid-gutter: 24px;
+    --grid-margin: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --grid-cols: 12;
+    --grid-gutter: 24px;
+    --grid-margin: 40px;
+  }
+}
+@media (min-width: 1536px) {
+  :root {
+    --grid-cols: 12;
+    --grid-gutter: 28px;
+    --grid-margin: 48px;
+  }
+}
+
+/* ── dark mode (independently derived, not inverted) ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #101314;
+    --bg-surface: #181D1F;
+    --bg-overlay: #22282A;
+    --bg-sunken: #080B0C;
+
+    --text-primary: #ECF1F3;
+    --text-secondary: #B0BABD;
+    --text-tertiary: #7E898C;
+    --text-disabled: #545D60;
+
+    --border-subtle: #222C2F;
+    --border-default: #303B3F;
+    --border-strong: #4A575B;
+
+    --action-primary: #58A3B6;
+    --action-primary-hover: #89BAC7;
+    --action-primary-on: #191721;
+    --brand-subtle: #0B2930;
+    --text-brand: #58A3B6;
+    --focus-ring: #58A3B6;
+
+    --success-solid: #58B174;
+    --success-subtle: #18311F;
+    --success-text: #82D097;
+    --warning-solid: #BE924A;
+    --warning-subtle: #352915;
+    --warning-text: #DBB479;
+    --danger-solid: #E2776C;
+    --danger-subtle: #40211E;
+    --danger-text: #FC9E93;
+    --info-solid: #4BA9C0;
+    --info-subtle: #182F35;
+    --info-text: #81C8DB;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.19);
+    --shadow-md: 0 5px 12px rgba(0,0,0,0.23);
+    --shadow-lg: 0 9px 22px rgba(0,0,0,0.27);
+  }
+}
