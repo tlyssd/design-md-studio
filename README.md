@@ -7,6 +7,8 @@
 
 **在线看**：`index.html`（本地打开）→ 进「规范工作室」
 
+<img src="docs/screenshots/home.png" alt="首页" width="100%">
+
 ---
 
 ## 它能做什么
@@ -19,6 +21,28 @@
 - **8 份导出产物**：规范文档（.md）/ tokens.json（W3C DTCG）/ variables.css / tailwind.config.js / figma-variables.json / spec.md / AI-PROMPT.md / **DESIGN.md**。
 - **规范体检**：页内按 DESIGN.md 官方 11 条规则逐项检查（引用的 token 能否解析、对比度、孤儿 token、章节顺序…）。
 - **MCP server**：`get_design_md` / `get_tokens` / `lint` 三个只读工具，走 stdio。
+
+## 界面截图
+
+**工作台** —— 左边是品牌素材与三轴调性，中间是实时渲染的界面与各面板，右边是对话修改。
+
+<img src="docs/screenshots/ui-case.png" alt="工作台 UI 案例" width="100%">
+
+**色彩体系** —— 11 级品牌色阶、中性色阶、语义色与 60-30-10 配比。
+
+<img src="docs/screenshots/color.png" alt="色彩体系" width="100%">
+
+**规范体检** —— 按 DESIGN.md 官方 11 条规则逐项检查，通过/警告/错误一目了然。
+
+<img src="docs/screenshots/lint.png" alt="规范体检" width="100%">
+
+**导出 DESIGN.md** —— YAML token + 设计理由，面板里直接给出 MCP 接入配置。
+
+<img src="docs/screenshots/export-designmd.png" alt="导出 DESIGN.md" width="100%">
+
+**无障碍检查** —— 对比度逐项校验，低于 4.5:1 标红。
+
+<img src="docs/screenshots/a11y.png" alt="无障碍检查" width="100%">
 
 ## 文件结构
 
@@ -34,6 +58,7 @@ spec-studio/
 ├── DESIGN.md               # 样例 DESIGN.md（由规范工作室导出，供 MCP 默认读取）
 ├── DESIGN.sample.md        # 同一份样例的副本
 ├── output/                 # 文档交付物（MCP 接入说明 .docx）
+├── docs/screenshots/       # README 用的界面截图
 └── mcp/                    # 小 MCP server
     ├── server.mjs          # 服务本体（stdio，三个工具 + 一个资源）
     ├── smoke.mjs           # 冒烟测试
