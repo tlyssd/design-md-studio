@@ -735,9 +735,19 @@
   .send:hover{background:#5a2fb8}
   .send:disabled{opacity:.35;cursor:not-allowed}
 
+  /* ---------- 对话专注（从首页「对话」入口进来时） ----------
+     把对话栏吃成主视区：素材栏收窄、中间面板让出约 1/3，对话栏拿剩下的宽度。
+     只加在 body 上，所以「规范」入口（#export）进来时仍是原来的三栏。 */
+  body.chat-focus .chat{flex:1 1 auto;width:auto;min-width:0}
+  body.chat-focus .bub{max-width:min(620px,calc(100% - 30px))}
+  body.chat-focus .left{width:232px;flex:0 0 232px}
+  body.chat-focus .mid{flex:0 1 34%;min-width:280px}
+
   @media(max-width:1180px){
     .chat{width:310px;flex:0 0 310px}
     .left{width:250px;flex:0 0 250px}
+    /* 专注对话：中屏（1024–1180）左栏再收一点，别把中间面板挤没 */
+    body.chat-focus .left{width:200px;flex:0 0 200px}
   }
   @media(max-width:980px){
     body{height:auto;overflow:auto}
@@ -762,6 +772,11 @@
     .composer textarea,.left textarea{font-size:16px}
     .composer textarea{padding:7px 10px}
     .panels{overflow:visible}
+    /* 专注对话：手机/窄屏下对话区不再封顶 52dvh，给消息区保底高度 */
+    body.chat-focus .chat{max-height:none;flex:none}
+    body.chat-focus .msgs{min-height:46dvh}
+    body.chat-focus .left{width:100%;flex:none}
+    body.chat-focus .mid{flex:1 1 auto}
     .ramp{grid-template-columns:repeat(6,1fr)}
     .rp:hover{flex:none}
   }
@@ -1083,6 +1098,7 @@
     <div class="chat-h">
       <div class="chat-t"><span class="dot"></span>对话修改</div>
       <div class="chat-a">
+        <button class="mini" id="focusBtn" title="对话栏放大 / 还原三栏">专注</button>
         <button class="mini" id="taskBtn" title="把当前对话存档，开始一个新任务">新任务</button>
         <button class="mini" id="resetBtn">重来</button>
       </div>
@@ -4884,11 +4900,30 @@ $('tasks').addEventListener('click',e=>{
 
 $('taskBtn').addEventListener('click',()=>startNewTask('new'));
 
+/* 对话专注：从首页「对话」入口进来时把对话栏吃成主视区；「规范」入口不变。
+   定义在 boot 外，因为顶栏「导出」按钮也用它退出专注。 */
+function setChatFocus(on){
+  on=!!on;
+  document.body.classList.toggle('chat-focus',on);
+  const fb=$('focusBtn');
+  if(fb){
+    fb.classList.toggle('pri',on);
+    fb.textContent=on?'还原三栏':'专注';
+  }
+  // 刷新后保持：从「对话」入口进来通常是长会话，刷新不应该把对话栏缩回去
+  try{ sessionStorage.setItem('chatFocus',on?'1':'0'); }catch(e){}
+}
+
 $('goEx').addEventListener('click',()=>{
+  setChatFocus(false);
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.p==='export'));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-export'));
   $('status').textContent='可下载了';
   $('status').classList.add('done');
+});
+
+$('focusBtn')?.addEventListener('click',()=>{
+  setChatFocus(!document.body.classList.contains('chat-focus'));
 });
 
 $('copyBtn').addEventListener('click',async()=>{
@@ -5107,6 +5142,8 @@ const INTAKE=(function(){
     /* 首页两个入口之一：#chat 不是面板，而是「进对话」——回到默认的面板（UI 案例），
        把光标放进对话输入框；窄屏下 .chat 在最上面（order:-1），再把它滚进视野。 */
     const isChat=want==='chat';
+    // 焦点模式只在 #chat 入口打开；进别的锚点（如 #export）时自动还原三栏
+    setChatFocus(isChat);
     /* upload 不是独立面板，它在 UI 案例面板里，切过去并滚到导入区 */
     const isUpload=want==='upload';
     const pane=isChat?'ui':isUpload?'ui':want;
@@ -5164,10 +5201,16 @@ const INTAKE=(function(){
     }
     // 读完就清，别让旧值坑下一次跳转
     try{ sessionStorage.removeItem('openPanel'); }catch(e){}
-    if(!want)return;
-    applyHash(want);
-    // 清掉 hash，避免刷新后又被拉走（replaceState 不新增历史、也不触发 hashchange）
-    if(location.hash)history.replaceState(null,'',location.pathname);
+    if(want){
+      applyHash(want);
+      // 清掉 hash，避免刷新后又被拉走（replaceState 不新增历史、也不触发 hashchange）
+      if(location.hash)history.replaceState(null,'',location.pathname);
+      return;
+    }
+    // 没有锚点（普通刷新）：恢复上次的对话专注状态
+    let f=false;
+    try{ f=sessionStorage.getItem('chatFocus')==='1'; }catch(e){}
+    if(f)setChatFocus(true);
   })();
 
   // 同页内 hash 变了（手改地址栏 / 前进后退 / 点带锚点的链接）再切一次
