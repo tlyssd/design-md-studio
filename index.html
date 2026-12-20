@@ -354,8 +354,12 @@ a{color:inherit;text-decoration:none}
 <script>
 /* 支持从首页带 hash 跳进去后自动切 Tab */
 (function(){
-  const h=location.hash.replace('#','');
-  if(h)sessionStorage.setItem('openPanel',h);
+  /* 把入口锚点存一份到 sessionStorage 兜底（spec-studio 启动时优先读 hash）。
+     sessionStorage 在 file:// 或隐私模式可能抛异常，失败不影响跳转——hash 本来就在地址栏上。 */
+  try{
+    const h=location.hash.replace(/^#/,'');
+    if(h)sessionStorage.setItem('openPanel',h);
+  }catch(e){}
 })();
 </script>
 </body>
