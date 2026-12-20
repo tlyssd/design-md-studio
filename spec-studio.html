@@ -5141,6 +5141,16 @@ const INTAKE=(function(){
         if(el)el.scrollIntoView({block:'start',behavior:'smooth'});
       },260);
     }
+    if(!isChat&&!isUpload){
+      /* 窄屏堆叠时（≤980px）：对话在最前、素材在中间、面板在 1500px 之下。
+         切到「规范/导出」等面板后不滚过去，用户看到的还是对话区，以为没跳成功。 */
+      setTimeout(()=>{
+        if(window.innerWidth<=980){
+          const tb=$('tabs');
+          if(tb)tb.scrollIntoView({block:'start',behavior:'smooth'});
+        }
+      },260);
+    }
     return true;
   }
 
