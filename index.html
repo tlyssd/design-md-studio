@@ -191,8 +191,9 @@ a{color:inherit;text-decoration:none}
     <span class="sub">Design Spec Studio</span>
   </div>
   <div class="top-r">
+    <a class="tlink" href="spec-studio.html#chat">对话</a>
+    <a class="tlink" href="spec-studio.html#export">规范</a>
     <a class="tlink" href="session.html">开新会话</a>
-    <a class="tlink" href="spec-studio.html">直接进去</a>
     <a class="tlink" href="spec-generator.html" title="纯表单式，没有对话功能">旧版 · 无对话</a>
   </div>
 </header>
@@ -207,9 +208,9 @@ a{color:inherit;text-decoration:none}
        让 AI 拿到就能照着做界面。</p>
   </div>
 
-  <!-- 两个主入口 -->
+  <!-- 两个主入口：对话 / 规范，都进 spec-studio.html，用 hash 决定落在哪一屏 -->
   <div class="entries">
-    <a class="entry pri" href="spec-studio.html">
+    <a class="entry pri" href="spec-studio.html#chat">
       <div class="entry-arrow">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </div>
@@ -218,14 +219,14 @@ a{color:inherit;text-decoration:none}
           <path d="M4 5h16v11H4zM8 20h8M12 16v4"/><path d="M8 9h3M8 12h6"/>
         </svg>
       </div>
-      <div class="entry-t">规范工作室
+      <div class="entry-t">对话修改
         <span class="entry-tag-hot">支持对话</span>
       </div>
       <div class="entry-d">粘贴素材或用对话改参数，实时看到完整规范。<br>带 5 个界面参考案例，可导入自己的截图套色。</div>
       <ul class="entry-list">
-        <li>颜色 · 字号 · 间距 · 圆角 · 投影 · 动效</li>
-        <li>深色模式与无障碍检查</li>
-        <li>导出给 AI 的约束文件（含界面骨架）</li>
+        <li>直接说「圆角小一点」「颜色不要太艳」</li>
+        <li>改完立刻重算，可撤销</li>
+        <li>还能看深色模式与无障碍检查</li>
       </ul>
       <div class="entry-tags">
         <span class="etag">对话式修改</span>
@@ -235,7 +236,7 @@ a{color:inherit;text-decoration:none}
       </div>
     </a>
 
-    <a class="entry sec" href="brand-to-spec.html">
+    <a class="entry sec" href="spec-studio.html#export">
       <div class="entry-arrow">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </div>
@@ -244,18 +245,19 @@ a{color:inherit;text-decoration:none}
           <circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>
         </svg>
       </div>
-      <div class="entry-t">从品牌到规范
-        <span class="entry-tag-plain">纯表单</span>
+      <div class="entry-t">整套规范
+        <span class="entry-tag-plain">直接看产物</span>
       </div>
-      <div class="entry-d">输入一个品牌色或一段描述，快速生成基础规范。<br>适合只想拿色板、不需要完整产物的场景。</div>
+      <div class="entry-d">进去就是「导出 · 规范文档」那一屏：<br>色彩、字阶、间距、圆角、深色一次看全。</div>
       <ul class="entry-list">
-        <li>只出色彩体系</li>
-        <li>三分钟出结果</li>
-        <li>可复制 CSS 变量</li>
+        <li>规范文档 / DESIGN.md / CSS 变量 / tokens</li>
+        <li>可直接下载或发给客户</li>
+        <li>看完再进对话改也不迟</li>
       </ul>
       <div class="entry-tags">
-        <span class="etag">轻量</span>
-        <span class="etag">快速</span>
+        <span class="etag">规范文档</span>
+        <span class="etag">DESIGN.md</span>
+        <span class="etag">导出产物</span>
       </div>
     </a>
   </div>

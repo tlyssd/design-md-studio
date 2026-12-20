@@ -5106,9 +5106,12 @@ const INTAKE=(function(){
     if(!want)return;
     try{ sessionStorage.removeItem('openPanel'); }catch(e){}
 
+    /* 首页两个入口之一：#chat 不是面板，而是「进对话」——回到默认的面板（UI 案例），
+       把光标放进对话输入框；窄屏下 .chat 在最上面（order:-1），再把它滚进视野。 */
+    const isChat=want==='chat';
     /* upload 不是独立面板，它在 UI 案例面板里，切过去并滚到导入区 */
     const isUpload=want==='upload';
-    const pane=isUpload?'ui':want;
+    const pane=isChat?'ui':isUpload?'ui':want;
 
     const tab=document.querySelector(`.tab[data-p="${pane}"]`);
     const panel=document.getElementById('p-'+pane);
@@ -5117,6 +5120,17 @@ const INTAKE=(function(){
     document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));
     document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p===panel));
 
+    if(isChat){
+      setTimeout(()=>{
+        const ta=$('input');
+        if(!ta)return;
+        if(window.innerWidth<=980){
+          const ch=document.querySelector('.chat');
+          if(ch)ch.scrollIntoView({block:'start',behavior:'smooth'});
+        }
+        ta.focus({preventScroll:true});
+      },260);
+    }
     if(isUpload){
       // 等布局稳定再滚，否则位置不对
       setTimeout(()=>{
