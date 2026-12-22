@@ -160,7 +160,7 @@
   /* mid-h 里装了推导说明，展开后可能很高。
      如果不限高，它会把下面的 .panels 压成 0 高 —— 用户看到的就是"滑不动"。
      解法：mid-h 最多占视口 44%，内部滚动，保证 panels 始终有足够空间。 */
-  .mid-h{padding:13px 18px 0;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;
+  .mid-h{padding:13px 18px 0;flex:0 0 auto;min-height:0;display:flex;flex-direction:column;
     overflow:hidden;max-height:44vh}
   /* 标题 + 推导说明放在可滚动层里；tabs 常驻不滚 */
   .mid-h-scroll{overflow-y:auto;min-height:0;flex:0 1 auto;
@@ -223,12 +223,12 @@
     line-height:1.5;word-break:break-all;
   }
 
-  .tabs{display:flex;gap:1px;padding:0 18px;border-bottom:1px solid var(--line);
-    overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
-  .tabs::-webkit-scrollbar{display:none}
+  .tabs{display:flex;flex-wrap:wrap;gap:1px;padding:0 18px;border-bottom:1px solid var(--line);
+    flex:0 0 auto;overflow:visible}
   .tab{height:34px;padding:0 9px;font-size:12px;color:var(--ink3);position:relative;
     white-space:nowrap;transition:.15s;font-weight:500;flex:0 0 auto}
   .tab:hover{color:var(--ink2)}
+  .tab:focus{outline:none}
   .tab.on{color:var(--acc);font-weight:650}
   .tab.on::after{content:"";position:absolute;left:6px;right:6px;bottom:-1px;height:2px;
     background:var(--acc);border-radius:2px 2px 0 0}
@@ -788,7 +788,8 @@
   body.row-resizing{cursor:row-resize!important;user-select:none}
   body.col-resizing{cursor:col-resize!important;user-select:none}
   body.mid-fold .split-v{display:none}
-  body.mid-h-resized .mid-h{flex:0 0 var(--midH);height:var(--midH);max-height:none}
+  body.mid-h-resized .mid-h{flex:0 0 auto;height:auto;min-height:var(--midH);max-height:none}
+  body.mid-h-resized .mid-h-scroll{flex:1 1 auto}
   body.chat-resized .chat{flex:0 0 var(--chatW);width:var(--chatW)}
   body.chat-resized .mid{flex:1 1 auto;min-width:200px}
   @media(max-width:980px){
