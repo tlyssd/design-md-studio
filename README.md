@@ -1,4 +1,4 @@
-# 规范工作室 · spec-studio
+# Design MD Studio · 规范工作室
 
 把品牌素材（粘贴文案 / 选行业与场景 / 输一个主色）**推导成一整套 UI 设计规范**，再导出给 AI 编程助手用。
 
@@ -6,6 +6,8 @@
 后面补了一个本地 MCP server，让 Cursor / Claude Code / WorkBuddy 这类助手直接读规范、跑官方校验。
 
 **在线看**：`index.html`（本地打开）→ 进「规范工作室」
+
+> 仓库：`tlyssd/design-md-studio`（原名 spec-studio，GitHub 旧链接会自动重定向）
 
 <img src="docs/screenshots/home.png" alt="首页" width="100%">
 
